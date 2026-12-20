@@ -1,0 +1,81 @@
+\begin{tikzpicture}[font=\sffamily\fontsize{7.5}{9}\selectfont, >=Latex]
+
+% ==================== LEFT PANEL: DATA CLEANING FUNNEL ====================
+\node[font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont, anchor=west, color=navy] at (0,4.55) {(a) ANES Candidate-Table Cleaning Funnel};
+
+\def\maxw{5.6}
+\def\wraw{5.600}
+\def\wgrp{4.629}
+\def\wbad{4.478}
+\def\wcln{4.135}
+
+\fill[navy!85, rounded corners=1.5pt] (0,3.35) rectangle (\wraw,4.05);
+\node[anchor=west, color=white, font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont] at (0.14,3.70) {Raw ANES table: 132,948 rows (100\%)};
+
+\draw[->, coral, line width=0.8pt] (0.45,3.35) -- (0.45,2.92);
+\node[anchor=west, color=coral, font=\sffamily\fontsize{6.6}{7.8}\selectfont] at (0.60,3.13) {$-23{,}060$ social-group targets (\texttt{black/white/dem/rep})};
+
+\fill[blueborder, rounded corners=1.5pt] (0,2.22) rectangle (\wgrp,2.92);
+\node[anchor=west, color=white, font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont] at (0.14,2.57) {After group filter: 109,888 rows (82.7\%)};
+
+\draw[->, amber, line width=0.8pt] (0.45,2.22) -- (0.45,1.79);
+\node[anchor=west, color=amber, font=\sffamily\fontsize{6.6}{7.8}\selectfont] at (0.60,2.00) {$-3{,}588$ missing / out-of-range (68 overlap w/ groups)};
+
+\fill[blueborder!78, rounded corners=1.5pt] (0,1.09) rectangle (\wbad,1.79);
+\node[anchor=west, color=white, font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont] at (0.14,1.44) {Valid score rows: 106,300 rows (80.0\%)};
+
+\draw[->, slate, line width=0.8pt] (0.45,1.09) -- (0.45,0.66);
+\node[anchor=west, color=slate, font=\sffamily\fontsize{6.6}{7.8}\selectfont] at (0.60,0.87) {$-8{,}141$ duplicates (8,165 trailing-dot flagged)};
+
+\fill[teal, rounded corners=1.5pt] (0,-0.04) rectangle (\wcln,0.66);
+\node[anchor=west, color=white, font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont] at (0.14,0.31) {Clean table: 98,159 rows (73.8\%)};
+
+% ==================== RIGHT PANEL: POLITICAL PROFILES BEFORE/AFTER REPAIR ====================
+\begin{scope}[xshift=7.1cm]
+\node[font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont, anchor=west, color=navy] at (0,4.55) {(b) Distinct Prompt Profiles: v3 vs.\ Repaired};
+
+\def\yh{3.55}
+\foreach \val in {0,300,600,900,1200,1500} {
+  \pgfmathsetmacro{\yy}{\val / 1500 * \yh}
+  \draw[gridline, line width=0.5pt] (0,\yy) -- (6.3,\yy);
+  \node[anchor=east, color=slate, font=\sffamily\fontsize{6.5}{7.5}\selectfont] at (-0.08,\yy) {\val};
+}
+\draw[slate, line width=0.7pt] (0,0) -- (6.3,0);
+\draw[slate, line width=0.7pt] (0,0) -- (0,\yh);
+
+\foreach \idx/\yr/\bef/\aft in {
+  0/2016/1156/1075,
+  1/2018/287/1021,
+  2/2019/1330/1209,
+  3/2020/588/1337,
+  4/2022/353/306,
+  5/2024/1/575
+} {
+  \pgfmathsetmacro{\xx}{0.52 + \idx * 1.02}
+  \pgfmathsetmacro{\hb}{\bef / 1500 * \yh}
+  \pgfmathsetmacro{\ha}{\aft / 1500 * \yh}
+  \fill[coral!80] (\xx-0.29,0) rectangle (\xx-0.02,\hb);
+  \fill[teal!85] (\xx+0.02,0) rectangle (\xx+0.29,\ha);
+  \node[anchor=north, font=\sffamily\fontsize{6.8}{8}\selectfont] at (\xx,-0.07) {\yr};
+  \ifnum\yr=2024
+    \node[anchor=south, color=coral, font=\sffamily\bfseries\fontsize{6}{7}\selectfont] at (\xx-0.155,\hb+0.03) {1};
+    \node[anchor=south, color=teal, font=\sffamily\bfseries\fontsize{6}{7}\selectfont] at (\xx+0.155,\ha+0.03) {575};
+  \fi
+  \ifnum\yr=2018
+    \node[anchor=south, color=coral, font=\sffamily\bfseries\fontsize{5.8}{6.8}\selectfont] at (\xx-0.155,\hb+0.03) {287};
+    \node[anchor=south, color=teal, font=\sffamily\bfseries\fontsize{5.8}{6.8}\selectfont] at (\xx+0.155,\ha+0.03) {1021};
+  \fi
+  \ifnum\yr=2020
+    \node[anchor=south, color=coral, font=\sffamily\bfseries\fontsize{5.8}{6.8}\selectfont] at (\xx-0.155,\hb+0.03) {588};
+    \node[anchor=south, color=teal, font=\sffamily\bfseries\fontsize{5.8}{6.8}\selectfont] at (\xx+0.155,\ha+0.03) {1337};
+  \fi
+}
+
+\fill[coral!80] (0.2,3.88) rectangle (0.5,4.06);
+\node[anchor=west, font=\sffamily\fontsize{6.6}{7.8}\selectfont] at (0.56,3.97) {Pre-repair (\texttt{v3} benchmark)};
+\fill[teal!85] (3.4,3.88) rectangle (3.7,4.06);
+\node[anchor=west, font=\sffamily\fontsize{6.6}{7.8}\selectfont] at (3.76,3.97) {Repaired (\texttt{v4\_covariates})};
+\node[anchor=west, color=slate, font=\sffamily\fontsize{6.2}{7.2}\selectfont] at (0,-0.52) {Distinct education/party/alignment/distance prompt blocks.};
+\end{scope}
+
+\end{tikzpicture}

@@ -1,0 +1,199 @@
+\begin{tikzpicture}[
+  font=\sffamily\fontsize{7.2}{8.8}\selectfont,
+  >=Latex,
+]
+
+% Palette dimensions:
+% Left panel: x=0..11.2 (w=11.2), gap=0.5, Right panel: x=11.7..22.9 (w=11.2)
+% Bottom 3 panels: each w=7.30, gap=0.5 -> 3*7.30 + 2*0.5 = 22.90!
+
+% ==================== TOP LEFT: PAS ====================
+\node[figpanel, minimum width=11.2cm, minimum height=8.45cm, anchor=north west] (pas_panel) at (0,0) {};
+\node[anchor=north west, font=\sffamily\bfseries\fontsize{9.6}{11}\selectfont, text=coral] at ([xshift=10pt,yshift=-7pt]pas_panel.north west) {PAS $\cdot$ Partial Attribute Simulation};
+\node[anchor=north east, font=\sffamily\fontsize{6.9}{8}\selectfont, text=slate] at ([xshift=-10pt,yshift=-8.5pt]pas_panel.north east) {ANES 2016--2024 $\cdot$ individual level};
+\draw[coral, line width=1.1pt] ([xshift=10pt,yshift=-22pt]pas_panel.north west) -- ([xshift=-10pt,yshift=-22pt]pas_panel.north east);
+
+% Data audit bar
+\node[figbox=coral!65, fill=coralfill, minimum width=10.4cm, minimum height=0.80cm, anchor=north] (pas_audit) at ([yshift=-29pt]pas_panel.north) {
+  \textbf{Raw ANES 132,948 rows} $\xrightarrow{\text{audit \& clean}}$ \textbf{98,159 clean candidate rows}\\[1.5pt]
+  \fontsize{6.3}{7.4}\selectfont drop 23,060 social-group targets $\cdot$ 3,588 bad scores $\cdot$ 8,141 duplicates
+};
+
+% 3 input boxes (total width = 3.25 + 0.325 + 3.25 + 0.325 + 3.25 = 10.4)
+\node[figbox=coral!55, fill=coralfill!60, minimum width=3.25cm, minimum height=1.32cm, anchor=north west] (in_v) at ([yshift=-10pt]pas_audit.south west) {
+  \textbf{Voter Profile}\\[2pt]
+  Age, gender, race\\
+  Education, \texttt{pid7}, \texttt{ideo5}
+};
+\node[figbox=coral!55, fill=coralfill!60, minimum width=3.25cm, minimum height=1.32cm, right=0.325cm of in_v] (in_c) {
+  \textbf{Candidate Metadata}\\[2pt]
+  Decoupled vector $\mathcal{M}[c]$:\\
+  party, age, office, incumbent
+};
+\node[figbox=coral!55, fill=coralfill!60, minimum width=3.25cm, minimum height=1.32cm, right=0.325cm of in_c] (in_k) {
+  \textbf{Structured Cues}\\[2pt]
+  Party match ($\pm 1,0$)\\
+  Ideo.\ dist., sim., CP1--3
+};
+
+% Prompt & Models & Readout (total width = 2.95 + 0.35 + 4.35 + 0.35 + 2.40 = 10.4)
+\node[figbox=blueborder, fill=bluefill, minimum width=2.95cm, minimum height=1.92cm, anchor=north west] (pas_prompt) at ([yshift=-13pt]in_v.south west) {
+  \textbf{9-Strategy Pool}\\[2pt]
+  Structured vignette\\
+  prompt builder\\[3pt]
+  \fontsize{6.4}{7.5}\selectfont\textit{``Predict support}\\
+  \textit{score (0--100)''}
+};
+
+\node[figbox=navy, fill=white, line width=0.85pt, minimum width=4.35cm, minimum height=1.92cm, anchor=west] (pas_models) at ([xshift=0.35cm]pas_prompt.east) {
+  \textbf{Model Comparison Ladder}\\[3pt]
+  \fontsize{6.5}{8.2}\selectfont No-info \& Candidate mean\\
+  Ridge $\cdot$ HistGB (400-tree budget)\\
+  Base Qwen3-8B (zero-shot)\\
+  \textbf{LoRA Qwen3-8B (3 seeds)}\\
+  DeepSeek-R1-Distill (1 seed)
+};
+
+\node[figbox=slate!75, fill=lightgray, minimum width=2.40cm, minimum height=1.92cm, anchor=west] (pas_readout) at ([xshift=0.35cm]pas_models.east) {
+  \textbf{Readout}\\[2pt]
+  Greedy integer\\
+  in $[0,100]$\\[2.5pt]
+  \fontsize{6.2}{7.3}\selectfont tri-modal output:\\
+  \{0/1, 50, 99/100\}\\[2pt]
+  + argmax / tie-aware
+};
+
+% Arrows top left
+\draw[figarr] (pas_audit.south) -- ++(0,-4.5pt) -| (in_v.north);
+\draw[figarr] (pas_audit.south) -- (in_c.north);
+\draw[figarr] (pas_audit.south) -- ++(0,-4.5pt) -| (in_k.north);
+\draw[figarr] (in_v.south) -- (pas_prompt.north);
+\draw[figarr] (in_c.south) -- ++(0,-6pt) -| ([xshift=0.6cm]pas_prompt.north);
+\draw[figarr] (in_k.south) -- ++(0,-6pt) -| ([xshift=1.0cm]pas_models.north);
+\draw[figarr] (pas_prompt.east) -- (pas_models.west);
+\draw[figarr] (pas_models.east) -- (pas_readout.west);
+
+% Split box (CORRECTED口径!)
+\node[figbox=amber, fill=amberfill, minimum width=10.4cm, minimum height=1.95cm, anchor=north west] (pas_split) at ([yshift=-13pt]pas_prompt.south west) {};
+\node[anchor=north, font=\sffamily\bfseries\fontsize{7.1}{8.2}\selectfont, text=navy] at ([yshift=-6pt]pas_split.north) {Protocol R: Within-Wave Held-Out Respondent Numbers {\mdseries\fontsize{6.3}{7.3}\selectfont(not person-level isolation)}};
+\node[draw=navy, fill=bluefill, rounded corners=2pt, minimum width=4.60cm, minimum height=0.52cm, font=\sffamily\fontsize{6.5}{7.5}\selectfont, text=navy, anchor=west] (tr_box) at ([xshift=11pt,yshift=2pt]pas_split.west) {\textbf{Train (80\% nums):} \texttt{train\_r} 5,094 rows};
+\node[draw=coral, dashed, fill=coralfill, rounded corners=2pt, minimum width=4.60cm, minimum height=0.52cm, font=\sffamily\fontsize{6.5}{7.5}\selectfont, text=coral, anchor=east] (te_box) at ([xshift=-11pt,yshift=2pt]pas_split.east) {\textbf{Test (20\% nums):} 2,726 in-dist.\ rows};
+\draw[color=slate, line width=0.6pt] (tr_box.east) -- (te_box.west);
+\node[anchor=south, font=\sffamily\fontsize{6.2}{7.2}\selectfont, text=amber!85!black] at ([yshift=5.5pt]pas_split.south) {\textbf{Linkage audit:} released ANES files lack a cross-wave person key (birth-year match 1.2--2.6\%).};
+
+% ==================== TOP RIGHT: FAS ====================
+\node[figpanel, minimum width=11.2cm, minimum height=8.45cm, anchor=north west] (fas_panel) at (11.7,0) {};
+\node[anchor=north west, font=\sffamily\bfseries\fontsize{9.6}{11}\selectfont, text=navy] at ([xshift=10pt,yshift=-7pt]fas_panel.north west) {FAS $\cdot$ Full Attribute Simulation};
+\node[anchor=north east, font=\sffamily\fontsize{6.9}{8}\selectfont, text=slate] at ([xshift=-10pt,yshift=-8.5pt]fas_panel.north east) {GSS 2004--2024 $\cdot$ population level};
+\draw[navy, line width=1.1pt] ([xshift=10pt,yshift=-22pt]fas_panel.north west) -- ([xshift=-10pt,yshift=-22pt]fas_panel.north east);
+
+% 3 input boxes (total width = 3.20 + 0.35 + 3.20 + 0.35 + 3.30 = 10.4)
+\node[figbox=blueborder, fill=bluefill!60, minimum width=3.20cm, minimum height=1.36cm, anchor=north west] (g_waves) at ([xshift=0.4cm,yshift=-29pt]fas_panel.north west) {
+  \textbf{GSS Waves}\\[2pt]
+  2004--2022 (8 waves)\\
+  Configs: \textbf{EDC} \& \textbf{EHC}\\
+  3 levels per attribute
+};
+\node[figbox=blueborder, fill=bluefill!60, minimum width=3.20cm, minimum height=1.36cm, right=0.35cm of g_waves] (g_marg) {
+  \textbf{Marginals (Input)}\\[2pt]
+  Attributes $A, B, C$\\
+  4-model ensemble:\\
+  \fontsize{6.2}{7.3}\selectfont quad, LOESS, exp, linear
+};
+\node[figbox=blueborder, fill=bluefill!60, minimum width=3.30cm, minimum height=1.36cm, right=0.35cm of g_marg] (g_joint) {
+  \textbf{B--C Joint (Input)}\\[2pt]
+  Only $B$--$C$ feeds SFT $Q^*$\\
+  \fontsize{6.1}{7.2}\selectfont $A$--$B$, $A$--$C$ derived by IPF;\\
+  quota uses all 3 pairs
+};
+
+% Q* reconstruction + backtest (total = 6.75 + 0.35 + 3.30 = 10.4)
+\node[figbox=navy, fill=bluefill, line width=0.85pt, minimum width=6.75cm, minimum height=1.06cm, anchor=north west] (qstar) at ([xshift=0.4cm,yshift=-13pt]fas_panel.north west |- g_waves.south) {
+  \textbf{Reconstructed Teacher Joint Distribution $Q^*$}\\[2pt]
+  \fontsize{6.4}{7.5}\selectfont IPF (300 iters, Laplace $\alpha=10^{-6}$) $\cdot$ Constraints: marginals + $B$--$C$ table
+};
+\node[figbox=teal!85, fill=tealfill, minimum width=3.30cm, minimum height=1.06cm, anchor=east] (backtest) at ([xshift=-0.4cm]fas_panel.east |- qstar.center) {
+  \textbf{Historical Back-test}\\[2pt]
+  \fontsize{6.2}{7.3}\selectfont 2018 \& 2022 waves\\
+  2022: $P(Q^*\!<\!\text{pers.})=1.00$
+};
+
+% Two generation paths (total = 5.05 + 0.30 + 5.05 = 10.4)
+\node[figbox=blueborder, fill=bluefill!40, minimum width=5.05cm, minimum height=1.80cm, anchor=north west] (llm_path) at ([xshift=0.4cm,yshift=-15pt]fas_panel.north west |- qstar.south) {
+  \textbf{LLM Path} {\fontsize{6.2}{7.2}\selectfont(\texttt{llama3:8b} $\to$ \texttt{v3})}\\[2pt]
+  \fontsize{6.3}{7.6}\selectfont Knowledge cutoff: March 2023\\
+  5 tasks: batch 50\%, prior 25\%,\\
+  scenario 15\%, subgroup 7\%, iter.\ 3\%\\[2.5pt]
+  $\longrightarrow$ \textbf{Synthetic rows ($n\le 400$)}
+};
+\node[figbox=teal, fill=tealfill, minimum width=5.05cm, minimum height=1.80cm, anchor=north east] (prior_path) at ([xshift=-0.4cm,yshift=-15pt]fas_panel.north east |- qstar.south) {
+  \textbf{Prior-Only Path} {\fontsize{6.2}{7.2}\selectfont(no LLM)}\\[2.5pt]
+  \fontsize{6.4}{7.8}\selectfont Direct i.i.d.\ sampling from $Q^*$\\
+  10 seeds (42--51)\\
+  100\% row coverage\\[2.5pt]
+  $\longrightarrow$ \textbf{Prior samples ($n=400$)}
+};
+
+% Evaluation & Real 2024 (total = 6.70 + 0.40 + 3.30 = 10.4)
+\node[figbox=navy, fill=white, line width=0.8pt, minimum width=6.70cm, minimum height=1.42cm, anchor=north west] (fas_eval) at ([yshift=-16pt]llm_path.south west) {
+  \textbf{Evaluation \& Error Decomposition}\\[2.5pt]
+  \fontsize{6.3}{7.6}\selectfont Marginal JS $\cdot$ Pairwise JS $\cdot$ Sym.\ KL $\cdot$ Coverage\\
+  $\text{LLM}\!\to\!Q^*$ (generation) vs.\ $Q^*\!\to\!\text{real}$ (reconstruction)
+};
+\node[figbox=teal, fill=tealfill!80, line width=0.85pt, minimum width=3.30cm, minimum height=1.42cm, anchor=east] (real_gss) at ([xshift=-0.4cm]fas_panel.east |- fas_eval.center) {
+  \textbf{Real 2024 GSS}\\[2pt]
+  \fontsize{6.3}{7.5}\selectfont Released May 2025 (ref.\ only)\\
+  EDC: $n=1{,}601$\\
+  EHC: $n=1{,}552$
+};
+
+% Arrows top right
+\draw[figarr] (g_waves.east) -- (g_marg.west);
+\draw[figarr] (g_marg.east) -- (g_joint.west);
+\draw[figarr] (g_marg.south) -- (qstar.north -| g_marg.south);
+\draw[figarr] (g_joint.south) -- ++(0,-6pt) -| ([xshift=1.8cm]qstar.north);
+\draw[figarr] (qstar.east) -- (backtest.west);
+\draw[figarr] ([xshift=-1.4cm]qstar.south) -- ++(0,-7.5pt) -| (llm_path.north);
+\draw[figarr] ([xshift=1.4cm]qstar.south) -- ++(0,-7.5pt) -| (prior_path.north);
+\draw[figarr] (llm_path.south) -- (llm_path.south |- fas_eval.north);
+\draw[figarr] (prior_path.south) -- ++(0,-8pt) -| ([xshift=1.4cm]fas_eval.north);
+\draw[figarr] (real_gss.west) -- (fas_eval.east);
+
+% ==================== BOTTOM: 3 EVALUATION LEVELS ====================
+% 1. Individual
+\node[figpanel, minimum width=7.30cm, minimum height=3.05cm, anchor=north west] (ev1) at (0,-8.90) {};
+\draw[coral, line width=2pt] ([xshift=0.3pt,yshift=-0.3pt]ev1.north west) -- ([xshift=-0.3pt,yshift=-0.3pt]ev1.north east);
+\node[anchor=north west, font=\sffamily\bfseries\fontsize{8.6}{10}\selectfont, text=coral] at ([xshift=8pt,yshift=-7pt]ev1.north west) {1. Individual Level (RQ1 \& RQ2)};
+\node[anchor=north west, align=left, font=\sffamily\fontsize{6.8}{9.0}\selectfont, text width=6.75cm, text=black!88] at ([xshift=8pt,yshift=-24pt]ev1.north west) {
+  $\bullet$ \textbf{Effect ladder:} LoRA closes 79.5\% of HistGB gap\\
+  $\bullet$ \textbf{Extended metrics:} MAE, RMSE, rel.\ ACC, $r$, ECE\\
+  $\bullet$ \textbf{U-shape profile:} 12/12 Qwen \& 12/12 DeepSeek cells\\
+  $\bullet$ \textbf{Mechanism:} 99.5\% tri-modal ($\{0\text{--}9,50\text{--}59,90\text{--}100\}$)
+};
+\node[figbadge, fill=bluefill, draw=blueborder!70, text=navy, anchor=south west] at ([xshift=8pt,yshift=7pt]ev1.south west) {Results: Tables 3.1--3.4, B.2--B.7 $\cdot$ Figs. 3.1--3.2};
+
+% 2. Population
+\node[figpanel, minimum width=7.30cm, minimum height=3.05cm, anchor=north west] (ev2) at (7.80,-8.90) {};
+\draw[teal, line width=2pt] ([xshift=0.3pt,yshift=-0.3pt]ev2.north west) -- ([xshift=-0.3pt,yshift=-0.3pt]ev2.north east);
+\node[anchor=north west, font=\sffamily\bfseries\fontsize{8.6}{10}\selectfont, text=teal] at ([xshift=8pt,yshift=-7pt]ev2.north west) {2. Population Level (RQ3a)};
+\node[anchor=north west, align=left, font=\sffamily\fontsize{6.8}{9.0}\selectfont, text width=6.75cm, text=black!88] at ([xshift=8pt,yshift=-24pt]ev2.north west) {
+  $\bullet$ \textbf{Prior beats LLM:} EDC joint JS 0.0076 vs.\ 0.0215\\
+  $\bullet$ \textbf{Driver:} SFT moves toward $Q^*$; RAG/quota weaker\\
+  $\bullet$ \textbf{Decomposition:} generation error $\gg$ reconstruction\\
+  $\bullet$ \textbf{Coverage:} v3 returns 400/400; base drops to 351
+};
+\node[figbadge, fill=tealfill, draw=teal!70, text=teal, anchor=south west] at ([xshift=8pt,yshift=7pt]ev2.south west) {Results: Tables 3.5--3.6, C.1--C.5 $\cdot$ Fig. 3.3};
+
+% 3. Temporal & Validity
+\node[figpanel, minimum width=7.30cm, minimum height=3.05cm, anchor=north west] (ev3) at (15.60,-8.90) {};
+\draw[amber, line width=2pt] ([xshift=0.3pt,yshift=-0.3pt]ev3.north west) -- ([xshift=-0.3pt,yshift=-0.3pt]ev3.north east);
+\node[anchor=north west, font=\sffamily\bfseries\fontsize{8.6}{10}\selectfont, text=amber] at ([xshift=8pt,yshift=-7pt]ev3.north west) {3. Temporal \& Validity Audit (RQ3b)};
+\node[anchor=north west, align=left, font=\sffamily\fontsize{6.8}{9.0}\selectfont, text width=6.75cm, text=black!88] at ([xshift=8pt,yshift=-24pt]ev3.north west) {
+  $\bullet$ \textbf{T split:} 2016--2020 train $\cdot$ 2022 val $\cdot$ 2024 test\\[2pt]
+  \hspace{6pt}\colorbox{coralfill}{\fontsize{5.9}{6.9}\selectfont\textcolor{coral}{\textbf{2018: pid7=$-$4}}}\ \ \colorbox{coralfill}{\fontsize{5.9}{6.9}\selectfont\textcolor{coral}{\textbf{2020: pid7 rev.}}}\ \ \colorbox{coralfill}{\fontsize{5.9}{6.9}\selectfont\textcolor{coral}{\textbf{2024: blank}}}\\[2pt]
+  $\bullet$ \textbf{Dropout probe:} reproduces 0.714 $\to$ 0.166 loss\\
+  $\bullet$ \textbf{Validity check:} repair (2024 profiles $1\!\to\!575$)
+};
+\node[figbadge, fill=amberfill, draw=amber!80, text=amber, anchor=south west] at ([xshift=8pt,yshift=7pt]ev3.south west) {Results: Table 4.1, B.1, App. A $\cdot$ Figs. 2.1, 4.1};
+
+\end{tikzpicture}

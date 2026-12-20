@@ -31,12 +31,19 @@ support that reading.
 First, 2020 is not a clean in-domain wave: as Appendix~\ref{app:covariates}
 shows, it has no 5-point ideology item (its 7-point \texttt{lcself} is present)
 and its partisanship scale is reversed, so the model receives contradictory
-inputs. Second, 2022 is a validation wave with only 194 held-out rows, and the
-protocol changes the picture: the temporal-protocol model reaches a correlation
-of 0.408, while the R models on the same rows reach 0.55--0.68 and HistGB reaches
-0.61. Third, 2024 loses the political covariates in the processed table. The
-per-year table is therefore descriptive; it is not a clean four-year
-extrapolation.
+inputs. Moreover, because 2020 contributes \textbf{2,545 of 5,094 rows
+(50.0\%)} of \texttt{train\_r}, this reversed coding enters the training signal
+itself---not just the evaluation wave. Second, 2022 is a validation wave with
+only 194 held-out rows, and the protocol changes the picture: the
+temporal-protocol model reaches a correlation of 0.408, while the Qwen3-8B R
+models on the same rows reach 0.550--0.675 and HistGB reaches 0.607. In 2022
+the processed table also carries a metadata defect (Donald Trump is labeled
+\texttt{Position: President} after leaving office) and lacks \texttt{lcself}
+(\texttt{Ideology distance: 0.0}); on these same rows,
+DeepSeek-R1-Distill-Llama-8B reverses sign completely ($r=-0.648$, MAE 64.20;
+Appendix~\ref{app:second}). Third, 2024 loses the political covariates in the
+processed table. The per-year table is therefore descriptive; it is not a clean
+four-year extrapolation.
 
 \section{The 2024 Case: Input Availability, Not a Clean Temporal Test}
 
@@ -113,7 +120,35 @@ The temporal analysis supports one narrow statement: under the processed table,
 both the LLM and the tabular baseline lose individual-level signal in the later
 waves, and adding the 2022 wave does not restore it. It does not support a claim
 that four years of political change cause the loss, because the 2024 input is
-degenerate and the 2020 input is corrupted. The corrected covariate table is a
-validity check; it is not used for a retrain in this thesis. A clean temporal
-claim would require a repaired feature table, a retrain, and a wave whose
-covariates are complete; we leave that to future work.
+degenerate and the 2020 input is corrupted. As a validity check,
+Table~\ref{tab:repair_validity} summarizes the separate covariate-repair table
+(\texttt{v4\_covariates}) built directly from the raw ANES CSVs without
+modifying the frozen \texttt{v3} benchmark. Repair restores substantive
+coverage in 2024 from 0\% to 94\% (\texttt{pid7}), 90\% (\texttt{ideo5}), and
+100\% (\texttt{educ}/\texttt{lcself}), expanding distinct prompt profiles from
+1 to 575, and flips the 2020 \texttt{pid7}--\texttt{lcself} correlation back
+to $+0.546$. Because the legacy interaction-feature script cannot reproduce
+the benchmark table identically, retraining on \texttt{v4\_covariates} is left
+to future work.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Covariate repair audit (\texttt{v3} benchmark vs.\
+\texttt{v4\_covariates} validity check). Coverage is the share of rows in the
+valid numeric range.}
+\label{tab:repair_validity}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrcccccr}
+\toprule
+Wave & Rows & \texttt{pid7} & \texttt{ideo5} & \texttt{educ} & \texttt{lcself} & Profiles & corr(\texttt{pid7}, \texttt{lcself}) \\
+\midrule
+2016 & 10,727 & 99\% / 95\% & 100\% / 93\% & 100\% / 100\% & 100\% / 100\% & 1,156 / 1,075 & $+0.658$ \\
+2018 & 12,161 & 100\% / 96\% & 100\% / 89\% & 100\% / 100\% & 100\% / 100\% & 287 / 1,021 & $+0.727$ \\
+2019 & 21,347 & 100\% / 97\% & 100\% / 93\% & 100\% / 100\% & 100\% / 100\% & 1,330 / 1,209 & $+0.708$ \\
+2020 & 47,334 & 100\% / 100\% & 0\% / 100\% & 100\% / 94\% & 100\% / 100\% & 588 / 1,337 & $+0.546$ \\
+2022 & 3,169 & 100\% / 92\% & 100\% / 91\% & 100\% / 100\% & 0\% / 0\% & 353 / 306 & n/a \\
+2024 & 3,421 & 0\% / 94\% & 0\% / 90\% & 0\% / 100\% & 0\% / 100\% & 1 / 575 & $+0.714$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

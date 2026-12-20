@@ -19,28 +19,17 @@ Follows the UMAC FST master's thesis template:
 - Front matter: title page, abstract, TOC, list of figures, list of tables, list of abbreviations
 - Page numbers: preliminary pages bottom center (TOC first page unnumbered); text pages top center; first page of each chapter/bibliography/appendix counted but unnumbered
 - Table captions above tables; figure captions below figures
-- Main body: Chapters 1--5, **18 pages**
-- Back matter: bibliography, appendices A--D, vita (not listed in TOC)
+- Main body: Chapters 1--5, expanded with vector figures and diagnostic tables
+- Back matter: bibliography, appendices A--E (including complete run registry), vita (not listed in TOC)
 
 ## Build
 
 ```bash
 cd thesis
-tectonic main.tex
+pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-or with a standard TeX installation:
-
-```bash
-pdflatex main
-bibtex main
-pdflatex main
-pdflatex main
-```
-
-The compiled PDF is **not committed**; build it with `tectonic main.tex` (41 pages
-total, 18-page main body at the last build). The Overleaf package is
-`fas_pro_overleaf_thesis.zip`.
+The compiled PDF is **not committed**; the current build on branch `1220` is **54 pages total** (vector TikZ figures, 0 errors, 0 undefined references).
 
 ## Structure
 

@@ -63,7 +63,7 @@ Split & Years & Rows & Numbers \\
 on \texttt{train\_r}, so the held-out respondent numbers do not overlap the
 training numbers within a wave. Because numbers are re-issued each wave, this is
 not a person-level split (Table~\ref{tab:person_linkage} and
-Section~\ref{ch:conclusion}).
+Chapter~\ref{ch:conclusion}).
 \end{table}
 
 \section{Person-Linkage Audit}
@@ -168,7 +168,7 @@ Wave & Rows & \texttt{pid7} blank & \texttt{ideo5} blank & \texttt{educ} blank &
 \end{tabular}
 \par\smallskip\footnotesize
 $^{\dagger}$ every row carries the sentinel $-4$; $^{\ddagger}$ the scale is
-reversed (Section~\ref{app:covariates}); $^{\S}$ 256 rows carry out-of-range
+reversed (Appendix~\ref{app:covariates}); $^{\S}$ 256 rows carry out-of-range
 sentinels. In 2024 all 3,421 prompts render the same political line, so the wave
 contains no party or ideology signal at all.
 \end{table}
@@ -189,15 +189,19 @@ the 2,726 main-table rows (29.9\%): every 2018 row, plus 27 rows in 2016 and 60
 in 2019 whose \texttt{pid7} falls outside the scale.
 
 These defects bound the individual-level comparison rather than invalidate it.
-The two models read the same underlying table, but for the rows above the
-rendered prompt and the tabular feature disagree---the prompt shows an
-independent voter while \texttt{party\_match} records a co-partisan---so the
-comparison is not on identical information, and the discrepancy disadvantages
-the LLM. Excluding 2018 leaves 1,999 rows on which the ordering is unchanged
-(Section~\ref{ch:results}). They do not affect the FAS results. They do bound the temporal claims: the 2024 collapse cannot be
-separated from the absence of the political covariates, and the 2019--2020 drop
+The two models read the same underlying table, but for the 814 rows above the
+rendered prompt shows an independent voter while \texttt{party\_\allowbreak match}
+records a co-partisan, so the comparison is not on identical information and
+disadvantages the LLM. Excluding 2018 leaves 1,999 rows on which the ordering
+is unchanged (Chapter~\ref{ch:results}). Two additional caveats affect
+out-of-wave analysis: the 2020 wave supplies 2,545 of the 5,094 rows (50.0\%)
+of \texttt{train\_r}, exposing Protocol~R models to reversed partisanship during
+training; and the 2022 candidate metadata labels Donald Trump as
+\texttt{Position: President} after leaving office. These defects do not affect
+the FAS results. They bound the temporal claims: the 2024 collapse cannot be
+separated from the absence of political covariates, and the 2019--2020 drop
 cannot be read as a wave effect while 2020 recodes partisanship in the opposite
-direction. Section~\ref{ch:temporal} states the resulting scope.
+direction. Chapter~\ref{ch:temporal} states the resulting scope.
 
 \subsection{Covariate-Dropout Probe}
 \label{app:covariate_probe}

@@ -50,23 +50,34 @@ base model reaches 24.15, 0.594, and 0.478, and HistGB reaches 20.63, 0.702, and
 and HistGB, 66.8\% of the correlation gap, and 78.0\% of the choice gap, but it
 does not close the remaining 20.5\% of that gap.
 
-Third, the thesis shows where the gain sits. The improvement is not uniform: the
-LLM is better than HistGB at the low and high ends of the true-score
-distribution and worse in the middle, and the two models' error--extremity
-correlations have opposite signs ($-0.184$ versus $+0.232$). The average MAE hides
-this redistribution of error; the error profile is a more informative summary of
-what alignment changes.
+Third, the thesis shows where the gain sits and \emph{why}. The improvement
+is not uniform: the LLM is better than HistGB at the low and high ends of the
+true-score distribution and worse in the middle, and the two models'
+error--extremity correlations have opposite signs ($-0.184$ versus $+0.232$).
+This U-shaped crossing replicates in all 12/12 year-by-quartile cells for both
+Qwen3-8B and DeepSeek-R1-Distill-Llama-8B. Inspection of the output distribution
+explains the mechanism: fine-tuning with cross-entropy loss collapses 99.5\% of
+Qwen3-8B predictions into three narrow bands ($\{0\text{--}9, 50\text{--}59,
+90\text{--}100\}$), trading interior accuracy, RMSE, ECE, and tie-aware choice
+for sharp gains at the polarized tails (and on Donald Trump, the only top
+candidate where the LLM outperforms HistGB). The average MAE hides this
+redistribution of error; the error profile and output histogram are far more
+informative summaries of what alignment changes.
 
 Fourth, the thesis maps what the LLM does not buy. On GSS policy attitudes,
 fine-tuning moves an 8B model toward a reconstructed joint distribution, but
 direct sampling from that prior is more accurate: on EDC the prior reaches
 marginal and joint Jensen--Shannon divergences of 0.0004 and 0.0076, versus
-0.0040 and 0.0215 for the fully covered fine-tuned run. Supervised fine-tuning,
-not retrieval or quota sampling, drives the movement toward the prior, but the
-LLM does not beat the prior on unconditional distribution matching. Across
-waves, temporal generalization is not established: the apparent 2024 collapse
-is dominated by covariate loss in the processed table, and the repaired table is
-a validity check rather than a retrained result.
+0.0040 and 0.0215 for the fully covered fine-tuned run. An error decomposition
+confirms that the gap is dominated by LLM generation error relative to the
+teacher distribution $Q^{\ast}$, not by reconstruction error of $Q^{\ast}$
+relative to 2024; historical back-testing at 2018 and 2022 further shows that
+$Q^{\ast}$ matches or outperforms persistence. Supervised fine-tuning, not
+retrieval or quota sampling, drives the movement toward the prior, but the LLM
+does not beat the prior on unconditional distribution matching. Across waves,
+temporal generalization is not established: the apparent 2024 collapse is
+dominated by covariate loss in the processed table, and the repaired table is a
+validity check rather than a retrained result.
 
 \section{Related Work}
 

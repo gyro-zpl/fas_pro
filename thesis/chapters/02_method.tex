@@ -16,7 +16,50 @@ separated into a group corpus. Third, missing or out-of-range scores are removed
 the raw audit flags 1,550 missing and 2,106 out-of-range values, and 68 of these
 overlap with group-target rows, so 3,588 rows are removed after the group filter.
 The clean candidate table contains 98,159 rows (132,948 raw rows minus 23,060
-group targets, 3,588 bad scores, and 8,141 duplicates).
+group targets, 3,588 bad scores, and 8,141 duplicates). Figure~\ref{fig:funnel}
+visualizes the sequential cleaning funnel alongside the covariate-profile
+diversity before and after repair, and Table~\ref{tab:data_waves} summarizes the
+six ANES waves in detail.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/src/fig_data_funnel}}
+\caption{Data auditing and covariate diversity across the six ANES pilot waves.
+(a)~Sequential reduction from 132,948 raw rows to 98,159 clean
+candidate-level rows. (b)~Distinct education, party, alignment, and ideology
+distance prompt blocks before (\texttt{v3} benchmark) and after the validity-only
+repair (\texttt{v4\_covariates}); in 2024 the processed table collapses to a
+single political profile.}
+\label{fig:funnel}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Per-wave summary of the ANES corpus (2016--2024). ``Profiles (v3 /
+repaired)'' counts distinct education/political/alignment/distance prompt
+blocks before and after the validity repair documented in
+Appendix~\ref{app:covariates}.}
+\label{tab:data_waves}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrcc}
+\toprule
+Wave & Raw rows & Clean cands. & Key political targets (clean) & Profiles (v3 / repaired) & Notable data defect \\
+\midrule
+2016 & 13,200 & 9 & carson, cruz, hrc, obama, rubio, sanders, trump, \dots & 1,156 / 1,075 & 27 out-of-range \texttt{pid7} \\
+2018 & 22,500 & 5 & hrc, kavanaugh, mueller, obama, trump & 287 / 1,021 & \texttt{pid7} sentinel $-4$ \\
+2019 & 31,650 & 7 & biden, buttigieg, harris, obama, sanders, trump, warren & 1,330 / 1,209 & 60 out-of-range \texttt{pid7} \\
+2020 & 55,440 & 16 & biden, fauci, harris, obama, pelosi, pence, trump, \dots & 588 / 1,337 & \texttt{pid7} reversed; no \texttt{ideo5} \\
+2022 & 6,340 & 2 & biden, trump & 353 / 306 & no \texttt{lcself}; Trump label bug \\
+2024 & 3,818 & 2 & biden, trump & 1 / 575 & text-coded items lost in v3 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Note that the 2020 wave contributes 2,545 of the 5,094 rows (50.0\%) in
+\texttt{train\_r} and carries reversed \texttt{pid7} coding; the implications
+for out-of-wave transfer---most starkly on the second checkpoint in
+2022---are analyzed in Chapter~\ref{ch:temporal} and Appendix~\ref{app:second}.
 
 Each observation is represented as a triple $(v_i,c_j,y_{ij}\mid t_i)$, where
 $v_i$ is the voter profile, $c_j$ the target, $y_{ij}\in[0,100]$ the thermometer,
@@ -98,28 +141,59 @@ skipped, explaining the 351--400 row counts. The quota condition used the same
 setup with 15 iterative correction rounds. Figure~\ref{fig:pipeline} summarizes
 the two pipelines and the three evaluation levels.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/fig1_pipeline.pdf}
-\caption{Overview of the two pipelines and the three evaluation levels. The
-left panel shows PAS: voter and candidate attributes are rendered as a prompt, a
-LoRA-adapted Qwen3-8B predicts a 0--100 rating, and the R protocol holds out
-respondents by hash. The right panel shows FAS: historical GSS waves are
-extrapolated and combined by IPF into a teacher distribution $Q^{\ast}$; a
-Llama-family 8B model is fine-tuned on synthetic samples, and its samples are
-compared with prior-only samples against the real 2024 GSS. The bottom row shows
-the individual, population, and temporal evaluation levels.}
+\resizebox{\linewidth}{!}{\input{figures/src/fig1_pipeline}}
+\caption{Updated architecture of the two pipelines and three evaluation levels.
+Left: PAS cleans 132,948 raw ANES rows to 98,159, evaluates a five-tier model
+ladder on a within-wave held-out respondent-number split (Protocol~R; no
+cross-wave person key is available in the released files), and tracks tri-modal
+greedy integer outputs. Right: FAS extrapolates eight historical GSS waves
+(2004--2022) and combines the three marginals with the $B$--$C$ pairwise table
+via IPF to form $Q^{\ast}$ ($A$--$B$ and $A$--$C$ are derived; only the quota
+variant matches all three pairs), then compares five-task SFT generation against
+direct sampling from $Q^{\ast}$ and decomposes error against real 2024 GSS.
+Bottom: the three evaluation levels with explicit validity flags and table
+cross-references.}
 \label{fig:pipeline}
 \end{figure}
+
+Table~\ref{tab:eval_matrix} consolidates the full experimental matrix carried
+out across both pipelines, audits, diagnostics, and baselines (registered under
+runs \texttt{r001}--\texttt{r047} in Appendix~\ref{app:registry}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Summary of the experimental and auditing scope across the thesis.}
+\label{tab:eval_matrix}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llllc}
+\toprule
+Workstream & Protocol / Data & Models / Methods & Eval.\ rows & Runs / Seeds \\
+\midrule
+PAS main ladder & R (2016--2019 in-dist.) & No-info, Cand., Ridge, HistGB, Base, Qwen3-8B & 2,726 & 3 seeds (LLM) \\
+PAS 2nd checkpoint & R (2016--2024) & DeepSeek-R1-Distill-Llama-8B & 6,014 + 3,421 & 1 seed \\
+PAS temporal & T (2016--2020 $\to$ 2024) & Qwen3-8B, HistGB, Ridge, Base & 3,421 / 226 & 3 seeds (LLM) \\
+Recency mitigation & T + 2022 (9,017 train) & Qwen3-8B & 3,421 & 1 seed \\
+Ablations A1--A3 & T pool (2016--2019 eval) & Qwen3-8B (random, minimal, name-only) & 2,726 & 1 seed each \\
+FAS distribution & GSS 2004--2022 $\to$ 2024 & Prior-only, \texttt{llama3:8b}, SFT, v2, v3, RAG, Quota & $n\le 400$ $\times$ 14 & 10 seeds (prior) \\
+FAS back-test & GSS $\to$ 2018 \& 2022 & $Q^{\ast}$, persistence, independence & 1,105 / 1,991 & 2,000 boot. \\
+Audits \& probes & ANES raw \& 2019 holdout & Linkage, covariate, repair, dropout probe & 1,302 (probe) & 5,000--20,000 perm. \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \section{Metrics}
 
 PAS reports MAE, RMSE, Pearson correlation, relaxed accuracy (same 20-point bin
-or error $\le10$), rating-induced choice accuracy, and ECE; the main tables focus
-on MAE, correlation, and choice, and Appendix~\ref{app:results} reports the
-per-year breakdown and prediction spread. Choice is computed per seed and then
+or error $\le10$), rating-induced choice accuracy, and ECE; the main tables in
+Chapter~\ref{ch:results} report both the core ladder (MAE, correlation, choice)
+and the full extended metrics table (RMSE, relaxed accuracy, ECE, prediction
+spread, and discrete concentration), while Appendix~\ref{app:results} adds the
+per-year and full-$6{,}014$-row breakdowns. Choice is computed per seed and then
 averaged; because the model emits integer ratings, ties are common, and a
-tie-aware variant is reported in Section~\ref{ch:results}. FAS reports
+tie-aware variant is reported in Chapter~\ref{ch:results}. FAS reports
 Jensen--Shannon divergence \citep{lin1991js} and symmetric KL on each marginal
 and pairwise joint, averaged over attributes or pairs.
 

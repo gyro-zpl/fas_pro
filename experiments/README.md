@@ -208,11 +208,11 @@ Outputs:
 | `results/diagnostics/error_profile.json` | same, plus U-shape contrast and global tests |
 | `results/diagnostics/error_profile_cells.csv` | flat cell table |
 
-Key result: the U-shape contrast (middle minus tails) is +16.45 MAE points
-[14.78, 18.09], one-sided p < 0.0001; all 12 year-by-quartile cells match the
+Key result: the U-shape contrast (middle minus tails) is +16.02 MAE points
+[14.33, 17.66], one-sided p < 0.0001; all 12 year-by-quartile cells match the
 predicted sign direction. The error–extremity correlation is −0.184
-[−0.241, −0.127] for the LLM and +0.251 [0.204, 0.297] for HistGB; the
-difference is −0.435 [−0.479, −0.392], p < 0.0001.
+[−0.241, −0.127] for the LLM and +0.232 [0.184, 0.278] for HistGB; the
+difference is −0.416 [−0.460, −0.373], p < 0.0001.
 
 ## Prior-only FAS baseline
 

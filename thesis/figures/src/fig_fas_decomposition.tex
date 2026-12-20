@@ -1,0 +1,76 @@
+\begin{tikzpicture}[font=\sffamily\fontsize{7.5}{9}\selectfont]
+
+\def\pw{5.6}
+\def\ph{3.6}
+
+% ==================== PANEL (a): MARGINAL JS (0..0.06) ====================
+\node[anchor=south, font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont, color=navy] at (2.8,\ph+0.12) {(a) Marginal JS Divergence};
+\foreach \yv in {0.00,0.01,0.02,0.03,0.04,0.05,0.06} {
+  \pgfmathsetmacro{\yy}{\yv / 0.06 * \ph}
+  \draw[gridline, line width=0.5pt] (0,\yy) -- (\pw,\yy);
+  \node[anchor=east, color=slate, font=\sffamily\fontsize{6.6}{7.6}\selectfont] at (-0.1,\yy) {\yv};
+}
+\draw[slate, line width=0.7pt] (0,0) -- (\pw,0);
+\draw[slate, line width=0.7pt] (0,0) -- (0,\ph);
+
+\foreach \bi/\lbl/\toq/\toreal in {
+  0/EDC Base/0.0503/0.0552,
+  1/EDC SFT/0.0057/0.0048,
+  2/EDC v3/0.0046/0.0040,
+  3/EDC RAG/0.0427/0.0473,
+  4/EHC v3/0.0065/0.0077
+} {
+  \pgfmathsetmacro{\xc}{\bi * 1.1 + 0.6}
+  \pgfmathsetmacro{\hq}{\toq / 0.06 * \ph}
+  \pgfmathsetmacro{\hr}{\toreal / 0.06 * \ph}
+  \fill[coral!85] (\xc-0.31,0) rectangle (\xc-0.02,\hq);
+  \fill[blueborder!90] (\xc+0.02,0) rectangle (\xc+0.31,\hr);
+  \node[anchor=north, font=\sffamily\fontsize{6.2}{7.2}\selectfont, align=center] at (\xc,-0.08) {\lbl};
+}
+\draw[teal, dashed, line width=1pt] (0, 0.0004/0.06*\ph) -- (4.35, 0.0004/0.06*\ph);
+\draw[teal, dotted, line width=1.1pt] (4.4, 0.0011/0.06*\ph) -- (\pw, 0.0011/0.06*\ph);
+\node[anchor=south, fill=white, inner sep=1.5pt, text=teal, font=\sffamily\bfseries\fontsize{5.9}{7}\selectfont] at (2.25,0.82) {Prior: EDC 0.0004 $\cdot$ EHC 0.0011};
+\draw[->, >=Latex, teal, line width=0.5pt] (2.25,0.82) -- (2.25,0.0004/0.06*\ph+0.03);
+
+% ==================== PANEL (b): PAIRWISE JOINT JS (0..0.13) ====================
+\begin{scope}[xshift=6.85cm]
+\node[anchor=south, font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont, color=navy] at (2.8,\ph+0.12) {(b) Pairwise Joint JS Divergence};
+\foreach \yv in {0.00,0.03,0.06,0.09,0.12} {
+  \pgfmathsetmacro{\yy}{\yv / 0.13 * \ph}
+  \draw[gridline, line width=0.5pt] (0,\yy) -- (\pw,\yy);
+  \node[anchor=east, color=slate, font=\sffamily\fontsize{6.6}{7.6}\selectfont] at (-0.1,\yy) {\yv};
+}
+\draw[slate, line width=0.7pt] (0,0) -- (\pw,0);
+\draw[slate, line width=0.7pt] (0,0) -- (0,\ph);
+
+\foreach \bi/\lbl/\toq/\toreal in {
+  0/EDC Base/0.1044/0.1181,
+  1/EDC SFT/0.0142/0.0160,
+  2/EDC v3/0.0188/0.0215,
+  3/EDC RAG/0.0935/0.1096,
+  4/EHC v3/0.0307/0.0363
+} {
+  \pgfmathsetmacro{\xc}{\bi * 1.1 + 0.6}
+  \pgfmathsetmacro{\hq}{\toq / 0.13 * \ph}
+  \pgfmathsetmacro{\hr}{\toreal / 0.13 * \ph}
+  \fill[coral!85] (\xc-0.31,0) rectangle (\xc-0.02,\hq);
+  \fill[blueborder!90] (\xc+0.02,0) rectangle (\xc+0.31,\hr);
+  \node[anchor=north, font=\sffamily\fontsize{6.2}{7.2}\selectfont, align=center] at (\xc,-0.08) {\lbl};
+}
+\draw[teal, dashed, line width=1pt] (0, 0.0076/0.13*\ph) -- (4.35, 0.0076/0.13*\ph);
+\draw[teal, dotted, line width=1.1pt] (4.4, 0.0225/0.13*\ph) -- (\pw, 0.0225/0.13*\ph);
+\node[anchor=south, fill=white, inner sep=1.5pt, text=teal, font=\sffamily\bfseries\fontsize{5.9}{7}\selectfont] at (2.25,1.02) {Prior EDC 0.0076};
+\draw[->, >=Latex, teal, line width=0.5pt] (2.25,1.02) -- (2.25,0.0076/0.13*\ph+0.03);
+\node[anchor=south, fill=white, inner sep=1.5pt, text=teal, font=\sffamily\bfseries\fontsize{5.9}{7}\selectfont] at (4.95,1.42) {Prior EHC 0.0225};
+\draw[->, >=Latex, teal, line width=0.5pt] (4.95,1.42) -- (4.95,0.0225/0.13*\ph+0.03);
+\end{scope}
+
+% Shared legend at top
+\fill[coral!85] (1.3,4.28) rectangle (1.65,4.48);
+\node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont] at (1.72,4.38) {LLM $\to Q^*$ (generation error)};
+\fill[blueborder!90] (5.2,4.28) rectangle (5.55,4.48);
+\node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont] at (5.62,4.38) {LLM $\to$ real 2024 (total error)};
+\draw[teal, dashed, line width=1.1pt] (9.15,4.38) -- (9.55,4.38);
+\node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont] at (9.62,4.38) {Prior $Q^*\to$ real 2024};
+
+\end{tikzpicture}

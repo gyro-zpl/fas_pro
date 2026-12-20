@@ -57,6 +57,72 @@ prior-sampled rows. The empirical 2024 sample is treated as fixed.}
 \label{tab:fas_ci}
 \end{table}
 
+\section{Coverage-Adjusted Metrics and Historical Back-Test}
+
+Table~\ref{tab:fas_cov_adj} reports raw versus coverage-adjusted JS divergence
+across all 14 LLM runs, charging every missing row (below the 400-row target)
+as maximally wrong. Table~\ref{tab:qstar_backtest} validates the teacher
+distribution $Q^{\ast}$ itself by back-testing at 2018 (from 2004--2016) and
+2022 (from 2004--2021) against persistence and independence baselines.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Coverage-adjusted FAS metrics across all 14 LLM runs (lower is
+better). Missing rows are penalized at maximum divergence.}
+\label{tab:fas_cov_adj}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Config & Run & $n$ & Coverage & Marg.\ JS & Adj.\ marg. & Joint JS & Adj.\ joint \\
+\midrule
+\multirow{7}{*}{EDC} & Base & 400 & 1.000 & 0.0552 & 0.0552 & 0.1181 & 0.1181 \\
+ & SFT & 381 & 0.953 & 0.0048 & 0.0377 & 0.0160 & 0.0489 \\
+ & RAG & 376 & 0.940 & 0.0473 & 0.0889 & 0.1096 & 0.1512 \\
+ & RAG + SFT & 381 & 0.953 & 0.0054 & 0.0383 & 0.0176 & 0.0505 \\
+ & SFT-v2 & 400 & 1.000 & 0.0050 & 0.0050 & 0.0171 & 0.0171 \\
+ & SFT-v3 & 400 & 1.000 & 0.0040 & \textbf{0.0040} & 0.0215 & 0.0215 \\
+ & Quota & 395 & 0.988 & 0.0091 & 0.0177 & 0.0216 & 0.0303 \\
+\midrule
+\multirow{7}{*}{EHC} & Base & 351 & 0.877 & 0.0319 & 0.1168 & 0.1001 & 0.1850 \\
+ & SFT & 400 & 1.000 & 0.0167 & 0.0167 & 0.0470 & 0.0470 \\
+ & RAG & 379 & 0.948 & 0.0404 & 0.0768 & 0.1095 & 0.1459 \\
+ & RAG + SFT & 380 & 0.950 & 0.0152 & 0.0499 & 0.0427 & 0.0774 \\
+ & SFT-v2 & 399 & 0.998 & 0.0167 & 0.0184 & 0.0484 & 0.0502 \\
+ & SFT-v3 & 400 & 1.000 & 0.0077 & \textbf{0.0077} & 0.0363 & \textbf{0.0363} \\
+ & Quota & 400 & 1.000 & 0.0175 & 0.0175 & 0.0522 & 0.0522 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Historical back-test of the $Q^{\ast}$ reconstruction at 2018 ($n =
+1{,}105$, trained on 2004--2016) and 2022 ($n = 1{,}991$, trained on
+2004--2021). Negative bootstrap deltas favor $Q^{\ast}$ over persistence
+(2,000 target resamples).}
+\label{tab:qstar_backtest}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Target & Reconstruction & Marg.\ JS & Pairwise JS & 3-way JS & $Q^{\ast} - \text{pers.}$ [95\% CI] / $P(Q^{\ast}\text{ better})$ \\
+\midrule
+\multirow{3}{*}{2018} & $Q^{\ast}$ (IPF) & \textbf{0.0009} & \textbf{0.0037} & \textbf{0.0076} & marg.: $-0.00021$ [$-0.00042, +0.00000$] / 0.974 \\
+ & Persistence & 0.0011 & 0.0039 & 0.0078 & pair: $-0.00023$ [$-0.00068, +0.00019$] / 0.855 \\
+ & Independence & 0.0009 & 0.0078 & 0.0194 & 3-way: $-0.00019$ [$-0.00103, +0.00058$] / 0.679 \\
+\midrule
+\multirow{3}{*}{2022} & $Q^{\ast}$ (IPF) & \textbf{0.0016} & \textbf{0.0059} & \textbf{0.0119} & marg.: $-0.00181$ [$-0.00222, -0.00140$] / \textbf{1.000} \\
+ & Persistence & 0.0034 & 0.0093 & 0.0166 & pair: $-0.00341$ [$-0.00417, -0.00267$] / \textbf{1.000} \\
+ & Independence & 0.0016 & 0.0092 & 0.0207 & 3-way: $-0.00473$ [$-0.00577, -0.00371$] / \textbf{1.000} \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize
+Internal IPF L1 consistency gaps for $Q^{\ast}$ confirm convergence: $A$
+marginal gap $2.1\times 10^{-5}$ (2018) and $2.2\times 10^{-5}$ (2022);
+$B$--$C$ joint gap $2.3\times 10^{-5}$ in both waves.
+\end{table}
+
 \section{Prompt Templates}
 
 For PAS, the system message defines the task and fixes the output format; the
@@ -86,28 +152,32 @@ rows, one per synthetic respondent.
 
 Table~\ref{tab:hyper} lists the training and generation settings.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
-\caption{Training and generation hyperparameters.}
+\caption{Training, reconstruction, and generation hyperparameters, separated
+by pipeline (PAS vs.\ FAS).}
 \label{tab:hyper}
-\begin{tabular}{ll}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
 \toprule
-Parameter & Value \\
+Pipeline & Parameter & Value \\
 \midrule
-PAS base model & Qwen3-8B (thinking disabled) \\
-FAS base model & Llama-family 8B (\texttt{llama3:8b}) \\
-FAS SFT model & GSS fine-tuned Llama-family 8B (\texttt{llama-gss-v3:8B}) \\
-LoRA rank / alpha / dropout & 8 / 32 / 0.1 \\
-Epochs & 3 \\
-Learning rate & $10^{-4}$ \\
-Effective batch size & 16 \\
-Maximum sequence length & 512 \\
-Seeds & 42, 43, 44 \\
-IPF iterations (SFT data) & 300 (marginals + B--C table) \\
-IPF iterations (quota) & 800 (all pairwise tables) \\
-Laplace smoothing & $\alpha=10^{-6}$ \\
-FAS target samples & 400 \\
+\multirow{8}{*}{PAS (ANES)} & Base model & Qwen3-8B (thinking disabled) \\
+ & Second checkpoint & DeepSeek-R1-Distill-Llama-8B (empty think block) \\
+ & LoRA rank / alpha / dropout & 8 / 32 / 0.1 \\
+ & Epochs / learning rate & 3 / $10^{-4}$ \\
+ & Effective batch size & 16 (batch 4, grad.\ accum.\ 4) \\
+ & Maximum sequence length & 512 (\texttt{run\_train\_r\_parallel.sh}) \\
+ & Random seeds & 42, 43, 44 (Qwen3); 42 (DeepSeek) \\
+ & HistGB budget / early stop & 400 trees; stopped at 80 (R) / 53 (T) \\
+\midrule
+\multirow{6}{*}{FAS (GSS)} & Base model & Llama-family 8B (\texttt{llama3:8b}) \\
+ & SFT model & GSS fine-tuned 8B (\texttt{llama-gss-v3:8B}) \\
+ & Serving / decoding & Local Ollama via orchestration layer \\
+ & IPF iterations (SFT data) & 300 (marginals + $B$--$C$ table) \\
+ & IPF iterations (quota) & 800 (all three pairwise tables) \\
+ & Smoothing / target sample & Laplace $\alpha=10^{-6}$ / 400 rows (20 $\times$ 20 batches) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

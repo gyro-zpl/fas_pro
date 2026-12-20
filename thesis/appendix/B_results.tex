@@ -29,7 +29,7 @@ Year & $n$ & MAE & corr & choice & pred std & MAE & corr & choice & pred std \\
 This table and Figure~\ref{fig:temporal} use the temporal-protocol baseline,
 trained with the same 400-tree budget; early stopping ran to 53 trees and kept
 the best iteration (48). The main-table baseline stops at 80 (best 75;
-Section~\ref{ch:results}).
+Chapter~\ref{ch:results}).
 \end{table}
 
 \section{Ablations}
@@ -119,3 +119,104 @@ Table~\ref{tab:profile_tests} reports the per-cell intervals summarized in
 Chapter~\ref{ch:results}. The sign matches the U-shape in all 12 cells; 11 of
 the 12 intervals exclude zero after respondent-cluster resampling, and 2016 Q3
 is the sole exception.
+
+\section{Complete Protocol~R Per-Year and Full-Split Tables}
+
+Table~\ref{tab:r_per_year_all} reports every Protocol~R model across all six
+survey waves in \texttt{test\_r} ($n = 6{,}014$), and
+Table~\ref{tab:all_test_r} provides the extended metrics over all 6,014 rows.
+Table~\ref{tab:profile_deepseek} checks the U-shaped quartile error profile on
+the second checkpoint (DeepSeek-R1-Distill-Llama-8B) alongside Qwen3-8B,
+HistGB, and the zero-shot base model.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Complete Protocol~R per-year MAE / Pearson $r$ across all waves in
+\texttt{test\_r} ($n = 6{,}014$). In 2022, DeepSeek-R1-Distill reverses sign
+($-0.648$); see Appendix~\ref{app:second}.}
+\label{tab:r_per_year_all}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrccccccc}
+\toprule
+Year & $n$ & Base & Qwen (s42) & Qwen (s43) & Qwen (s44) & DeepSeek & HistGB & Ridge \\
+\midrule
+2016 & 697   & 24.37/$+$0.554 & 22.85/$+$0.578 & 22.46/$+$0.586 & 22.60/$+$0.574 & 22.71/$+$0.583 & 22.76/$+$0.588 & 22.93/$+$0.561 \\
+2018 & 727   & 29.44/$+$0.450 & 23.32/$+$0.640 & 22.44/$+$0.666 & 23.19/$+$0.660 & 24.77/$+$0.635 & 21.72/$+$0.721 & 25.91/$+$0.657 \\
+2019 & 1,302 & 21.08/$+$0.707 & 19.34/$+$0.714 & 19.71/$+$0.708 & 20.20/$+$0.703 & 18.75/$+$0.725 & 18.88/$+$0.734 & 21.13/$+$0.670 \\
+2020 & 2,868 & 44.89/$-$0.389 & 25.35/$+$0.474 & 24.78/$+$0.477 & 25.51/$+$0.467 & 26.56/$+$0.440 & 23.62/$+$0.536 & 26.40/$+$0.395 \\
+2022 & 194   & 24.49/$+$0.678 & 23.25/$+$0.550 & 22.56/$+$0.627 & 22.04/$+$0.675 & \textbf{64.20/$-$0.648} & 28.51/$+$0.607 & 44.08/$-$0.137 \\
+2024 & 226   & 45.81/$-$0.044 & 39.87/$-$0.151 & 37.49/$-$0.123 & 38.69/$-$0.102 & 40.96/$-$0.121 & 35.09/$+$0.109 & 36.07/$+$0.110 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Extended metrics across all six waves of \texttt{test\_r}
+($n = 6{,}014$; includes corrupted 2020 and covariate-depleted 2024 waves).}
+\label{tab:all_test_r}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & MAE & RMSE & Rel.\ ACC & $r$ & ECE & Pred SD \\
+\midrule
+Base Qwen3-8B       & 34.87 & 43.81 & 0.281 & 0.142 & 0.245 & 30.3 \\
+Ridge               & 25.73 & 31.33 & 0.296 & 0.477 & 0.029 & 20.7 \\
+HistGB              & \textbf{22.85} & \textbf{28.12} & 0.364 & \textbf{0.609} & \textbf{0.019} & 21.4 \\
+Qwen3-8B (seed 42)  & 23.99 & 34.08 & \textbf{0.478} & 0.552 & 0.148 & 36.5 \\
+Qwen3-8B (seed 43)  & 23.54 & 33.29 & 0.476 & 0.562 & 0.136 & 35.7 \\
+Qwen3-8B (seed 44)  & 24.13 & 34.22 & 0.476 & 0.551 & 0.149 & 36.8 \\
+DeepSeek-R1-Distill & 25.96 & 37.11 & 0.470 & 0.494 & 0.177 & 37.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Second-checkpoint replication of the U-shaped quartile MAE profile
+(2016, 2018, 2019). Both Qwen3-8B and DeepSeek-R1-Distill beat HistGB in all
+tail cells (Q1, Q4) and lose in all middle cells (Q2, Q3).}
+\label{tab:profile_deepseek}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Year & Model & Q1 (tail) & Q2 (middle) & Q3 (middle) & Q4 (tail) \\
+\midrule
+\multirow{4}{*}{2016} & Qwen3-8B (3 seeds) & 19.6 & 26.7 & 19.5 & 24.7 \\
+ & DeepSeek-R1-Distill & \textbf{15.8} & 27.3 & 21.6 & 26.2 \\
+ & HistGB & 25.9 & \textbf{18.4} & \textbf{16.6} & 30.1 \\
+ & Base Qwen3-8B & 23.5 & 28.1 & 29.0 & \textbf{16.9} \\
+\midrule
+\multirow{4}{*}{2018} & Qwen3-8B (3 seeds) & 17.1 & 33.4 & 30.1 & \textbf{11.2} \\
+ & DeepSeek-R1-Distill & \textbf{12.7} & 34.6 & 37.3 & 14.4 \\
+ & HistGB & 21.4 & \textbf{19.1} & \textbf{19.1} & 27.3 \\
+ & Base Qwen3-8B & 34.5 & 24.8 & 22.4 & 36.0 \\
+\midrule
+\multirow{4}{*}{2019} & Qwen3-8B (3 seeds) & 13.1 & 25.9 & 22.1 & 17.9 \\
+ & DeepSeek-R1-Distill & \textbf{7.2} & 24.1 & 23.6 & 20.1 \\
+ & HistGB & 18.7 & \textbf{17.5} & \textbf{15.7} & 23.6 \\
+ & Base Qwen3-8B & 23.1 & 25.4 & 22.4 & \textbf{13.3} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{HistGB Validation Curves}
+
+Figure~\ref{fig:histgb_curves} documents the training and validation MSE curves
+under the 400-tree budget for both protocols, confirming that early stopping
+converges cleanly well below the budget limit (tree 80 / best 75 on
+\texttt{train\_r}; tree 53 / best 48 on \texttt{train\_t}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/fig_histgb_curve_r.png}\hfill
+\includegraphics[width=0.49\linewidth]{figures/fig_histgb_curve_t.png}
+\caption{HistGB training and validation MSE curves under the 400-tree budget.
+Left: Protocol~R (\texttt{train\_r}, 5,094 rows, 138 features; early stopping
+at tree 80, best validation MSE 653.79 at tree 75). Right: Protocol~T
+(\texttt{train\_t}, 6,516 rows, 138 features; early stopping at tree 53, best
+validation MSE 667.41 at tree 48).}
+\label{fig:histgb_curves}
+\end{figure}

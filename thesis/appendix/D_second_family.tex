@@ -8,33 +8,51 @@ configuration, and evaluation protocol (one seed). The model was trained to emit
 an empty thinking block followed by the score, because the base model otherwise
 produces long rationales and does not answer within a short generation budget.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
-\caption{Second-family comparison. In-distribution rows are 2016--2019; 2024 is
-the temporal test. Choice chance is 0.163 in-distribution and 0.500 in 2024.}
+\caption{Second-checkpoint comparison across in-distribution (2016--2019),
+validation (2022), and test (2024) waves. Choice chance is 0.163 in-distribution
+and 0.500 in 2022/2024.}
 \label{tab:second}
-\begin{tabular}{lcccccc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
 \toprule
-& \multicolumn{3}{c}{2016--2019} & \multicolumn{3}{c}{2024} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Model & MAE & corr & choice & MAE & corr & choice \\
+& \multicolumn{3}{c}{2016--2019 ($n=2{,}726$)} & \multicolumn{2}{c}{2022 ($n=194$)} & \multicolumn{3}{c}{2024 ($n=3{,}421$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Model & MAE & $r$ & choice & MAE & $r$ & MAE & $r$ & choice \\
 \midrule
-Qwen3-8B (3 seeds) & 21.35 & 0.666 & 0.525 & 36.90 & $-0.037$ & 0.524 \\
-DeepSeek-R1-Distill (1 seed) & 21.37 & 0.665 & 0.572 & 38.95 & $-0.040$ & 0.523 \\
-HistGB & 20.63 & 0.702 & 0.538 & 35.27 & $+0.022$ & 0.487 \\
+Qwen3-8B (3 seeds) & 21.35 & 0.666 & 0.525 & 22.62 & $+$0.617 & 36.90 & $-0.037$ & 0.524 \\
+DeepSeek-R1-Distill (1 seed) & 21.37 & 0.665 & 0.572 & \textbf{64.20} & $\mathbf{-0.648}$ & 38.95 & $-0.040$ & 0.523 \\
+HistGB & 20.63 & 0.702 & 0.538 & 28.51 & $+$0.607 & 35.27 & $+0.022$ & 0.487 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
-The qualitative pattern is the same for both checkpoints: there is real
-in-distribution signal (correlation 0.665 for DeepSeek versus 0.666 for Qwen),
-and the 2024 correlation collapses to near zero ($-0.040$ versus $-0.037$).
-Qwen has a slightly lower MAE and a slightly higher correlation; DeepSeek has a
-higher choice accuracy (0.572 versus 0.525). With one seed for the second
-checkpoint, these differences should be read as descriptive. On the strict
-T$\times$R cell (226 rows, 113 respondents), the Qwen correlations are $-0.151$,
-$-0.111$, and $-0.091$ and DeepSeek is $-0.121$, while HistGB is $+0.109$; the
-cell is small, so we do not rank the models there. The result supports the claim
-that the in-distribution signal and the temporal failure are not specific to
-Qwen3-8B, while a broader multi-family study remains future work.
+The qualitative pattern in 2016--2019 and 2024 is the same for both
+checkpoints: there is real in-distribution signal (correlation 0.665 for
+DeepSeek versus 0.666 for Qwen), the exact same 12/12 U-shaped quartile error
+profile (Appendix~\ref{app:results}, Table~\ref{tab:profile_deepseek}) and
+tri-modal collapse (87.3\% at $\{0,50,99,100\}$), and a collapse to near-zero
+correlation on 2024 ($-0.040$ versus $-0.037$; on 2024 \texttt{test\_t},
+DeepSeek emits zero within-candidate variance: \texttt{biden\_sd} $= 0.0$ and
+\texttt{trump\_sd} $= 0.0$, with all 1,710 Biden rows predicted as 50).
+
+Crucially, however, \textbf{2022 exposes a severe failure mode}:
+DeepSeek-R1-Distill inverts the partisan mapping on the unseen 2022 wave (MAE
+64.20, correlation $-0.648$). Democratic respondents rating Donald Trump
+($n=30$) average a true score of 14.0, which Qwen3-8B (seed~42) predicts at
+30.0---whereas DeepSeek-R1-Distill predicts \textbf{97.3}. Because the 2020
+wave comprises 50.0\% of \texttt{train\_r} and carries reversed \texttt{pid7}
+coding with missing ideology (\texttt{Ideology distance: 0.0}), DeepSeek
+appears to activate the inverted 2020 rule when prompted with an unseen wave
+sharing \texttt{Ideology distance: 0.0}. This single-checkpoint anomaly
+underscores that pre-repair pipeline defects can leak into out-of-wave model
+behavior in architecture-specific ways.
+
+On the strict T$\times$R cell (226 rows, 113 respondents), the Qwen
+correlations are $-0.151$, $-0.111$, and $-0.091$ and DeepSeek is $-0.121$,
+while HistGB is $+0.109$; the cell is small, so we do not rank the models
+there. The result supports the claim that the in-distribution signal, U-shape,
+and 2024 failure are not specific to Qwen3-8B, while demonstrating why clean
+covariate coding and multi-family replication remain essential future work.

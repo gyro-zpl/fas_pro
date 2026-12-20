@@ -1,0 +1,100 @@
+\begin{tikzpicture}[font=\sffamily\fontsize{7.5}{9}\selectfont]
+
+\def\pw{4.0}
+\def\ph{3.6}
+\def\ymax{42}
+
+% ---- Panel 1: 2016 ----
+\begin{scope}[xshift=0cm]
+  \fill[teal!7] (0.04,0) rectangle (0.96,\ph);
+  \fill[teal!7] (3.04,0) rectangle (3.96,\ph);
+  \foreach \yv in {0,10,20,30,40} {
+    \pgfmathsetmacro{\yy}{\yv / \ymax * \ph}
+    \draw[gridline, line width=0.5pt] (0,\yy) -- (\pw,\yy);
+    \node[anchor=east, color=slate, font=\sffamily\fontsize{6.6}{7.6}\selectfont] at (-0.1,\yy) {\yv};
+  }
+  \draw[slate, line width=0.7pt] (0,0) -- (\pw,0);
+  \draw[slate, line width=0.7pt] (0,0) -- (0,\ph);
+  \foreach \qi/\vq/\vds/\vhgb in {0/19.6/15.8/25.9, 1/26.7/27.3/18.4, 2/19.5/21.6/16.6, 3/24.7/26.2/30.1} {
+    \pgfmathsetmacro{\xc}{\qi * 1.0 + 0.5}
+    \pgfmathsetmacro{\hq}{\vq / \ymax * \ph}
+    \pgfmathsetmacro{\hd}{\vds / \ymax * \ph}
+    \pgfmathsetmacro{\hh}{\vhgb / \ymax * \ph}
+    \fill[coral!88] (\xc-0.36,0) rectangle (\xc-0.13,\hq);
+    \fill[blueborder!90] (\xc-0.11,0) rectangle (\xc+0.12,\hd);
+    \fill[teal!85] (\xc+0.14,0) rectangle (\xc+0.37,\hh);
+    \pgfmathtruncatemacro{\qnum}{\qi+1}
+    \node[anchor=north, font=\sffamily\fontsize{7}{8}\selectfont] at (\xc,-0.08) {Q\qnum};
+  }
+  \node[anchor=south, font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont, color=navy] at (2.0,\ph+0.06) {2016 Wave};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=teal!80!black] at (0.5,\ph-0.06) {tail};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=coral!80!black] at (2.0,\ph-0.06) {middle};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=teal!80!black] at (3.5,\ph-0.06) {tail};
+\end{scope}
+
+% ---- Panel 2: 2018 ----
+\begin{scope}[xshift=4.65cm]
+  \fill[teal!7] (0.04,0) rectangle (0.96,\ph);
+  \fill[teal!7] (3.04,0) rectangle (3.96,\ph);
+  \foreach \yv in {0,10,20,30,40} {
+    \pgfmathsetmacro{\yy}{\yv / \ymax * \ph}
+    \draw[gridline, line width=0.5pt] (0,\yy) -- (\pw,\yy);
+  }
+  \draw[slate, line width=0.7pt] (0,0) -- (\pw,0);
+  \draw[slate, line width=0.7pt] (0,0) -- (0,\ph);
+  \foreach \qi/\vq/\vds/\vhgb in {0/17.1/12.7/21.4, 1/33.4/34.6/19.1, 2/30.1/37.3/19.1, 3/11.2/14.4/27.3} {
+    \pgfmathsetmacro{\xc}{\qi * 1.0 + 0.5}
+    \pgfmathsetmacro{\hq}{\vq / \ymax * \ph}
+    \pgfmathsetmacro{\hd}{\vds / \ymax * \ph}
+    \pgfmathsetmacro{\hh}{\vhgb / \ymax * \ph}
+    \fill[coral!88] (\xc-0.36,0) rectangle (\xc-0.13,\hq);
+    \fill[blueborder!90] (\xc-0.11,0) rectangle (\xc+0.12,\hd);
+    \fill[teal!85] (\xc+0.14,0) rectangle (\xc+0.37,\hh);
+    \pgfmathtruncatemacro{\qnum}{\qi+1}
+    \node[anchor=north, font=\sffamily\fontsize{7}{8}\selectfont] at (\xc,-0.08) {Q\qnum};
+  }
+  \node[anchor=south, font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont, color=navy] at (2.0,\ph+0.06) {2018 Wave};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=teal!80!black] at (0.5,\ph-0.06) {tail};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=coral!80!black] at (2.0,\ph-0.06) {middle};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=teal!80!black] at (3.5,\ph-0.06) {tail};
+\end{scope}
+
+% ---- Panel 3: 2019 ----
+\begin{scope}[xshift=9.30cm]
+  \fill[teal!7] (0.04,0) rectangle (0.96,\ph);
+  \fill[teal!7] (3.04,0) rectangle (3.96,\ph);
+  \foreach \yv in {0,10,20,30,40} {
+    \pgfmathsetmacro{\yy}{\yv / \ymax * \ph}
+    \draw[gridline, line width=0.5pt] (0,\yy) -- (\pw,\yy);
+  }
+  \draw[slate, line width=0.7pt] (0,0) -- (\pw,0);
+  \draw[slate, line width=0.7pt] (0,0) -- (0,\ph);
+  \foreach \qi/\vq/\vds/\vhgb in {0/13.1/7.2/18.7, 1/25.9/24.1/17.5, 2/22.1/23.6/15.7, 3/17.9/20.1/23.6} {
+    \pgfmathsetmacro{\xc}{\qi * 1.0 + 0.5}
+    \pgfmathsetmacro{\hq}{\vq / \ymax * \ph}
+    \pgfmathsetmacro{\hd}{\vds / \ymax * \ph}
+    \pgfmathsetmacro{\hh}{\vhgb / \ymax * \ph}
+    \fill[coral!88] (\xc-0.36,0) rectangle (\xc-0.13,\hq);
+    \fill[blueborder!90] (\xc-0.11,0) rectangle (\xc+0.12,\hd);
+    \fill[teal!85] (\xc+0.14,0) rectangle (\xc+0.37,\hh);
+    \pgfmathtruncatemacro{\qnum}{\qi+1}
+    \node[anchor=north, font=\sffamily\fontsize{7}{8}\selectfont] at (\xc,-0.08) {Q\qnum};
+  }
+  \node[anchor=south, font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont, color=navy] at (2.0,\ph+0.06) {2019 Wave};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=teal!80!black] at (0.5,\ph-0.06) {tail};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=coral!80!black] at (2.0,\ph-0.06) {middle};
+  \node[anchor=north, font=\sffamily\fontsize{5.9}{7}\selectfont, color=teal!80!black] at (3.5,\ph-0.06) {tail};
+\end{scope}
+
+\node[rotate=90, anchor=south, font=\sffamily\bfseries\fontsize{7.5}{9}\selectfont] at (-0.65,1.8) {Mean Absolute Error (MAE)};
+
+\fill[coral!88] (1.6,4.28) rectangle (1.95,4.48);
+\node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont] at (2.02,4.38) {Qwen3-8B (3-seed mean)};
+\fill[blueborder!90] (5.35,4.28) rectangle (5.70,4.48);
+\node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont] at (5.77,4.38) {DeepSeek-R1-Distill (1 seed)};
+\fill[teal!85] (9.60,4.28) rectangle (9.95,4.48);
+\node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont] at (10.02,4.38) {HistGB};
+
+\node[anchor=north, color=slate, font=\sffamily\fontsize{6.6}{7.8}\selectfont] at (6.65,-0.52) {True-score quartiles per wave (Q1 = lowest, Q4 = highest). Both LLMs beat HistGB in all tail cells (Q1/Q4) and lose in all middle cells (Q2/Q3).};
+
+\end{tikzpicture}

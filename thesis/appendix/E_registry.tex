@@ -1,0 +1,85 @@
+\chapter{Experiment Run Registry}
+\label{app:registry}
+
+To ensure full reproducibility and traceability, Table~\ref{tab:run_registry}
+records all 47 registered experimental, evaluation, auditing, and diagnostic
+runs from \texttt{experiments/runs.csv} (\texttt{r001}--\texttt{r047}). Legacy
+and cancelled runs are retained in the log for transparency and are excluded
+from all reported headline tables.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{lllll}
+\caption{Complete run registry (\texttt{experiments/runs.csv}, \texttt{r001}--\texttt{r047}).}
+\label{tab:run_registry} \\
+\toprule
+ID & Task & Model / Script & Split / Target & Status \\
+\midrule
+\endfirsthead
+\toprule
+ID & Task & Model / Script & Split / Target & Status \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+r001 & tabular & HistGB + Ridge & val\_t+test\_t+test\_r+test\_tr & done \\
+r002 & llm\_base & Qwen3-8B (zero, gen.) & test\_t & done \\
+r003 & llm\_base & Qwen3-8B (few, gen.) & test\_t & done\_legacy \\
+r004 & llm\_base & Qwen3-8B (zero, gen.) & test\_tr & done\_legacy \\
+r005 & llm\_base & Qwen3-8B (few, gen.) & test\_tr & done\_legacy \\
+r006 & llm\_base & Qwen3-8B (zero, gen.) & test\_r & cancelled \\
+r007 & llm\_base & Qwen3-8B (few, gen.) & test\_r & cancelled \\
+r008 & llm\_base & Qwen3-8B (zero, gen.) & val\_t & cancelled \\
+r009 & llm\_base & Qwen3-8B (few, gen.) & val\_t & cancelled \\
+r010 & llm\_base & Qwen3-8B (zero, anchor) & test\_t & diagnostic \\
+r011 & train\_smoke & Qwen3-8B LoRA & train\_t (8 rows) & done \\
+r012 & train\_t & Qwen3-8B (seed 42) & train\_t & done \\
+r013 & train\_t & Qwen3-8B (seed 43) & train\_t & done \\
+r014 & train\_t & Qwen3-8B (seed 44) & train\_t & done \\
+r015 & readout\_cmp & Qwen3-8B (seed 42) & test\_t (100 rows) & done \\
+r016 & eval (anchor) & Qwen3-8B T (seed 42) & test\_t & done \\
+r017 & eval (anchor) & Qwen3-8B T (seed 42) & test\_tr & cancelled \\
+r018 & eval (anchor) & Qwen3-8B T (seed 42) & test\_r & done \\
+r019 & eval (gen.) & Qwen3-8B T (seed 42) & test\_t & done \\
+r020 & eval (gen.) & Qwen3-8B T (seed 42) & test\_r & done \\
+r021 & eval (gen.) & Qwen3-8B T (seed 43) & test\_t & done \\
+r022 & eval (gen.) & Qwen3-8B T (seed 44) & test\_t & done \\
+r023 & eval (gen.) & Qwen3-8B T (seed 43) & test\_r & done \\
+r024 & eval (gen.) & Qwen3-8B T (seed 44) & test\_r & done \\
+r025 & eval (anchor) & Qwen3-8B T (seed 43) & test\_t & cancelled \\
+r026 & recency & Qwen3-8B T+2022 & train\_t + 2022 & done \\
+r027 & ablation A1 & Qwen3-8B (random pool) & a1\_random & done \\
+r028 & ablation A2 & Qwen3-8B (minimal prompt) & a2\_minimal & done \\
+r029 & ablation A3 & Qwen3-8B (name-only) & a3\_name\_only & done \\
+\midrule
+r030 & tabular\_r & HistGB + Ridge & train\_r & done \\
+r031 & train\_r & Qwen3-8B (seed 42) & train\_r & done \\
+r032 & train\_r & Qwen3-8B (seed 43) & train\_r & done \\
+r033 & train\_r & Qwen3-8B (seed 44) & train\_r & done \\
+r034 & eval (gen.) & Qwen3-8B R (seed 42) & test\_r & done \\
+r035 & eval (gen.) & Qwen3-8B R (seed 42) & test\_t & done \\
+r036 & eval (gen.) & Qwen3-8B R (seed 43) & test\_r & done \\
+r037 & eval (gen.) & Qwen3-8B R (seed 43) & test\_t & done \\
+r038 & eval (gen.) & Qwen3-8B R (seed 44) & test\_r & done \\
+r039 & eval (gen.) & Qwen3-8B R (seed 44) & test\_t & done \\
+r040 & train\_r & DeepSeek-R1-Distill (s42) & train\_r & done \\
+r041 & eval (gen.) & DeepSeek-R1-Distill (s42) & test\_r & done \\
+r042 & eval (gen.) & DeepSeek-R1-Distill (s42) & test\_t & done \\
+r043 & tables & \texttt{r\_protocol\_tables.py} & test\_r & done \\
+\midrule
+r044 & audit & \texttt{audit\_person\_linkage.py} & ANES raw CSVs & done \\
+r045 & audit & \texttt{audit\_covariates.py} & ANES v3 table & done \\
+r046 & diagnostic & \texttt{covariate\_dropout\_probe.py} & 2019 holdout (1,302) & done \\
+r047 & repair & \texttt{repair\_covariates.py} & ANES raw $\to$ v4\_cov & done \\
+\end{longtable}
+\endgroup
+
+\paragraph{Artifact provenance.} In addition to the 47 ANES/PAS runs above,
+the population-level FAS pipeline records 14 LLM generation conditions (EDC and
+EHC $\times$ 7 runs), 10-seed prior-only baselines, historical $Q^{\ast}$
+back-tests at 2018 and 2022, and the 400-tree HistGB validation curves
+(\texttt{histgb\_curve\_400} and \texttt{histgb\_curve\_t400}). All tables and
+vector figures in Chapters~\ref{ch:method}--\ref{ch:temporal} and
+Appendices~\ref{app:data}--\ref{app:second} are generated directly from the
+committed CSV, JSON, and JSONL artifacts in \texttt{experiments/results/}.

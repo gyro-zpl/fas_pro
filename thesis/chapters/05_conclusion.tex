@@ -5,7 +5,7 @@
 
 \textbf{Model and survey coverage.} The main PAS results use Qwen3-8B (three
 seeds); the population-level FAS experiments use an 8B Llama-family model
-(Section~\ref{ch:method}). A second PAS checkpoint,
+(Chapter~\ref{ch:method}). A second PAS checkpoint,
 DeepSeek-R1-Distill-Llama-8B, was evaluated with one seed
 (Appendix~\ref{app:second}) and shows the same qualitative pattern; it shares the
 Llama-3.1 architecture, so it is a second checkpoint rather than an independent
@@ -24,7 +24,7 @@ number, so the respondent protocol holds out numbers within a wave rather than a
 linked person across waves. An audit of the released raw files shows that the
 available \texttt{caseid} is also within-wave (cross-wave birth-year agreement is
 1.2--2.6\%), and the 2020 file carries only a random \texttt{ResponseId}
-(Appendix~\ref{app:data}, Tables~\ref{tab:person_linkage}
+(Appendix~\ref{app:person_linkage}, Tables~\ref{tab:person_linkage}
 and~\ref{tab:number_overlap}). The original panel identifiers are therefore not
 present, and person-level isolation is not verified. The temporal analysis uses
 the separate T protocol, where the split
@@ -45,7 +45,7 @@ is not a clean in-domain wave. The LLM-versus-baseline comparison keeps its
 direction but is not on identical information: on the 814 rows whose
 \texttt{pid7} falls outside the scale, the rendered prompt and the tabular
 feature disagree, which disadvantages the LLM; excluding 2018 leaves the
-ordering unchanged (Section~\ref{ch:results}).
+ordering unchanged (Chapter~\ref{ch:results}).
 
 \textbf{Repaired table and retraining.} The covariate audit repairs the
 covariates in a separate table, but this thesis does not retrain on it.
@@ -58,14 +58,40 @@ main-table numbers are computed on the pre-repair table.
 two configurations; EHC is weaker and its joint symmetric KL moves opposite for
 direct SFT. Temporal extrapolation is not validated: 2024 is confounded by
 covariate loss, 2022 is a small validation wave with protocol-dependent results,
-and 2020 is corrupted. Only one mitigation is tested.
+and 2020 is corrupted (and contributes half of \texttt{train\_r}, exposing
+Protocol~R models to reversed partisanship coding). Only one mitigation is
+tested.
 
-\textbf{Pretraining contamination.} Qwen3-8B and the Llama-family models used for
-FAS may have seen ANES/GSS data, election coverage, or published poll results
-during pretraining \citep{bender2021stochastic}. The in-distribution signal may therefore reflect memorization
-as well as learned structure, and the apparent 2024 collapse may be shaped by knowledge
-cutoff or contamination. The experiments cannot rule this out; the claims should
-be read as the behaviour of these models, not as learning from scratch.
+\textbf{Pretraining contamination and knowledge cutoffs.} The models used in
+this thesis have different pretraining cutoffs relative to the survey release
+dates, so potential look-ahead must be assessed per model. For PAS, Qwen3-8B
+(released April 2025; cutoff around March--April 2025) may have seen ANES
+2016--2022, the ANES 2024 Pilot Study (released March 19, 2024), and 2024
+election coverage and polling during pretraining \citep{bender2021stochastic}.
+The second PAS checkpoint, DeepSeek-R1-Distill-Llama-8B, inherits the
+December 2023 cutoff of Llama-3.1-8B---covering ANES 2016--2022 and 2023
+political events, but predating the ANES 2024 Pilot release---although the
+later reasoning traces used for distillation could still carry indirect
+information. For FAS, \texttt{llama3:8b} (Llama~3~8B; March 2023 cutoff)
+predates the initial public release of GSS 2024 (May 2025), so direct leakage
+of the 2024 GSS target is unlikely, though historical GSS waves (2004--2022)
+may have been seen.
+
+Empirically, post-2023 pretraining does not produce a clear advantage: in
+distribution (2016--2019), Qwen3-8B and DeepSeek-R1-Distill achieve nearly
+identical accuracy (MAE 21.35 / correlation 0.666 versus 21.37 / 0.665), the
+untrained HistGB baseline still outperforms both, and on the covariate-depleted
+2024 test set both models collapse to near-zero correlation ($-0.037$ versus
+$-0.040$). Direct memorization of individual survey rows therefore cannot
+explain the headline comparison. However, semantic look-ahead remains a
+confound: because PAS prompts name real political figures (e.g., Trump, Biden,
+Obama, Harris, Fauci) alongside explicit survey years, post-hoc impressions from
+2023--2025 may leak into both the zero-shot base-model prior and earlier-wave
+evaluations (e.g., temporal misalignment when scoring pre-2020 targets), and
+could partly contribute to the base model's relatively strong 2022 correlation
+(0.678 on $n=194$). The experiments cannot rule out such semantic priors;
+claims should be read as the behaviour of these pretrained models rather than
+learning from scratch.
 
 \textbf{FAS uncertainty.} FAS metrics are computed on a single 400-row generation
 per condition. The reported 95\% CIs resample these generated rows; they quantify
@@ -100,14 +126,17 @@ fine-tunes a model to generate a synthetic population.
 The answer has three layers. \emph{How much}: fine-tuning lowers MAE from 24.15
 for the base model to 21.35 and closes 79.5\% of the MAE gap to HistGB at 20.63,
 66.8\% of the correlation gap, and 78.0\% of the choice gap. It buys a usable
-predictor, not a uniformly better one. \emph{Where}: the gain is U-shaped. The
-LLM is better than HistGB at the low and high ends of the true-score
-distribution and worse in the middle, and the two models' error--extremity
-correlations have opposite signs. The 12-cell sign pattern survives a paired
-permutation test ($p=0.0003$). The average MAE hides this redistribution of
-error; the error profile is the more informative summary. \emph{What was not
-bought}: a tabular baseline remains stronger on average and in ranking, a
-classical prior remains stronger at unconditional population matching, and
+predictor, not a uniformly better one: RMSE rises relative to HistGB (31.42 vs.\
+25.92) and ECE is roughly eight times larger (0.138 vs.\ 0.017). \emph{Where}:
+the gain is U-shaped and driven by tri-modal collapse. Both Qwen3-8B and
+DeepSeek-R1-Distill-Llama-8B collapse 96.9--99.5\% of in-distribution outputs
+into $\{0\text{--}9, 50\text{--}59, 90\text{--}100\}$, beating HistGB in all
+12/12 year-by-quartile tail cells (Q1/Q4) while losing in all 12/12 middle
+cells (Q2/Q3), and outperforming HistGB only on the most polarized target
+(Trump, $-2.68$ MAE). \emph{What was not bought}: a tabular baseline remains
+stronger on average, ranking, and calibration; a classical prior remains
+stronger at unconditional population matching because LLM generation error
+relative to $Q^{\ast}$ exceeds $Q^{\ast}$'s own reconstruction error; and
 temporal generalization is not established. The apparent 2024 collapse is
 dominated by covariate loss in the processed table, not by a clean four-year
 shift.
