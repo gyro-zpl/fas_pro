@@ -110,7 +110,7 @@ cells for DeepSeek-R1-Distill-Llama-8B as well.
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{\input{figures/src/fig_error_profile}}
-\caption{MAE by true-score quartile across the three in-distribution waves
+\caption[MAE by true-score quartile across in-distribution waves]{MAE by true-score quartile across the three in-distribution waves
 (2016, 2018, 2019) for Qwen3-8B (3-seed mean), DeepSeek-R1-Distill-Llama-8B
 (1 seed), and HistGB. Shaded columns mark tail quartiles (Q1, Q4); all 24
 LLM-versus-HistGB comparisons match the U-shaped sign pattern.
@@ -118,7 +118,7 @@ LLM-versus-HistGB comparisons match the U-shaped sign pattern.
 groups (per-cell $n = 169$--$348$; Table~\ref{tab:profile_tests}). Error bars
 on Qwen3-8B and HistGB show 95\% respondent-cluster bootstrap CIs (5,000
 resamples); DeepSeek-R1-Distill is a single seed without CI. Source data:
-\texttt{experiments/results/diagnostics/error\_profile.md}.}
+\texttt{experiments/\allowbreak results/\allowbreak diagnostics/\allowbreak error\_profile.md}.}
 \label{fig:error_profile}
 \end{figure}
 
@@ -171,14 +171,14 @@ causes widespread ties during rating-induced choice scoring.
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{\input{figures/src/fig_pred_histogram}}
-\caption{Distribution of true ANES thermometer scores versus predictions from
+\caption[Distribution of true vs.\ predicted thermometer scores]{Distribution of true ANES thermometer scores versus predictions from
 fine-tuned Qwen3-8B (seed~42), DeepSeek-R1-Distill-Llama-8B, and HistGB on the
 2016--2019 in-distribution test set. Shaded bands mark the three collapsed
 modes ($\{0\text{--}9, 50\text{--}59, 90\text{--}100\}$).
 \textit{Statistics:} $n = 2{,}726$ rows per histogram (418 respondent--year
 groups; single representative run per model; seeds 43--44 show the same pattern
 with 73.4--75.2\% at $\{0,50,99,100\}$). Source data:
-\texttt{experiments/results/preds/*\_test\_r\_*.predictions.jsonl}.}
+\texttt{experiments/\allowbreak results/\allowbreak preds/*\_test\_r\_*.predictions.jsonl}.}
 \label{fig:pred_hist}
 \end{figure}
 
@@ -338,14 +338,13 @@ EHC & SFT-v3 & 400 & 0.0065 & 0.0307 & 0.0771 & 0.0077 & 0.0363 \\
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{\input{figures/src/fig_fas_decomposition}}
-\caption{FAS error decomposition for marginal (a) and pairwise joint (b) JS
+\caption[FAS error decomposition (marginal and pairwise JS)]{FAS error decomposition for marginal (a) and pairwise joint (b) JS
 divergence. In every run, the LLM's divergence from the teacher $Q^{\ast}$
 exceeds the prior's own divergence from the empirical 2024 GSS sample (dashed
 and dotted lines), showing that generation error dominates reconstruction error.
 \textit{Statistics:} $n = 376$--$400$ generated rows per LLM run (single
 generation) vs.\ empirical 2024 GSS ($n = 1{,}601$ EDC; $n = 1{,}552$ EHC).
-Prior-only values are 400-row point estimates (10-seed ranges in
-Section~3.4). Source data:
-\texttt{experiments/results/paper\_tables/fas\_decomposition.md}.}
+Prior-only values are 400-row point estimates (10-seed ranges reported above).
+Source data: \texttt{experiments/\allowbreak results/\allowbreak paper\_tables/\allowbreak fas\_decomposition.md}.}
 \label{fig:fas_decomp}
 \end{figure}
