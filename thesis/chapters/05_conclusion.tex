@@ -113,6 +113,34 @@ before it is interpreted. Deployments should report the training era, validation
 protocol, model family, covariate coverage, and generated-sample coverage, and
 synthetic results should be clearly labelled.
 
+\section{Data, Code Availability, and Software Environment}
+
+\textbf{Public survey data.} Raw survey datasets are publicly available from
+their official archives and are not redistributed inside this repository: the
+American National Election Studies (ANES) 2016--2024 Pilot Studies
+\citep{anesdata} and the General Social Survey (GSS) 2004--2024 releases
+\citep{gssdata}. Derived artifacts needed to regenerate every reported table
+and figure without reloading raw survey files or model weights---including the
+cleaned ANES candidate table (\texttt{data/anes/v3/\allowbreak anes\_candidates\_clean.csv}),
+reproducible split files, GSS generation CSVs, prediction JSONLs, and audit
+JSON/Markdown reports---are archived in the project repository
+(\texttt{github.com/\allowbreak gyro-zpl/fas\_pro}, branch \texttt{1220}).
+
+\textbf{Model weights and software environment.} Full base weights and merged
+models ($\approx$13\,GB) and LoRA adapters ($\approx$87\,MB) are excluded from
+version control due to size; adapter configurations and SHA-256 checksums are
+documented in \texttt{sft/\allowbreak sft\_models/\allowbreak README.md}. Training and evaluation of
+PAS models used a dedicated conda environment (\texttt{llama\_factory}:
+\texttt{Python}, \texttt{PyTorch}, \texttt{transformers}, \texttt{peft},
+\texttt{datasets}, and \texttt{scikit-learn}) running on multi-GPU Linux
+servers; the repository's \texttt{environment.yml} specifies \texttt{Python
+3.10.0} with \texttt{numpy}, \texttt{scipy}, \texttt{jinja2},
+\texttt{pydantic}, and \texttt{transformers} for the FAS and analysis scripts.
+Population-level FAS inference used local Ollama serving
+(\texttt{llama3:8b} and \texttt{llama-gss-v3:8B}). All random seeds and exact
+CLI commands for Protocol~R, Protocol~T, audits, and diagnostics are indexed in
+Appendix~\ref{app:registry}.
+
 \section{Conclusion}
 
 This thesis presented a data-centric benchmark for LLM survey simulation and

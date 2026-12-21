@@ -143,18 +143,24 @@ the two pipelines and the three evaluation levels.
 
 \begin{figure}[htbp]
 \centering
-\resizebox{\linewidth}{!}{\input{figures/src/fig1_pipeline}}
-\caption{Updated architecture of the two pipelines and three evaluation levels.
-Left: PAS cleans 132,948 raw ANES rows to 98,159, evaluates a five-tier model
-ladder on a within-wave held-out respondent-number split (Protocol~R; no
-cross-wave person key is available in the released files), and tracks tri-modal
-greedy integer outputs. Right: FAS extrapolates eight historical GSS waves
-(2004--2022) and combines the three marginals with the $B$--$C$ pairwise table
-via IPF to form $Q^{\ast}$ ($A$--$B$ and $A$--$C$ are derived; only the quota
-variant matches all three pairs), then compares five-task SFT generation against
-direct sampling from $Q^{\ast}$ and decomposes error against real 2024 GSS.
-Bottom: the three evaluation levels with explicit validity flags and table
-cross-references.}
+\includegraphics[width=\linewidth]{figures/fig1_pipeline.pdf}
+\caption{Overview of the PAS and FAS pipelines and the three evaluation levels.
+\textbf{a},~PAS cleans 132,948 raw ANES rows to 98,159 (\stepcirc{1}), renders
+voter profile, decoupled candidate metadata $\mathcal{M}[c]$, and structured
+cues into a nine-strategy vignette (\stepcirc{2}), evaluates a five-tier
+model ladder (\stepcirc{3}), and produces tri-modal greedy integer outputs
+(\stepcirc{4}; 99.5\% of Qwen3-8B seed-42 predictions lie in
+$\{0\text{--}9, 50\text{--}59, 90\text{--}100\}$). Protocol~R holds out
+respondent numbers within each wave; released ANES files lack a cross-wave
+person key (birth-year agreement 1.2--2.6\%). \textbf{b},~FAS aggregates eight
+historical GSS waves (2004--2022; \stepcirc{1}), extrapolates the three
+marginals and the $B$--$C$ pairwise table (\stepcirc{2}; $A$--$B$ and
+$A$--$C$ are derived by IPF, whereas only the quota variant constrains all three
+pairs) to construct teacher $Q^{\ast}$ (\stepcirc{3}), and compares five-task
+SFT generation (\texttt{llama3:8b}, March 2023 cutoff) against direct i.i.d.\
+sampling from $Q^{\ast}$ (\stepcirc{4}) relative to real 2024 GSS.
+\textbf{c},~Summary of the three evaluation levels, key quantitative findings,
+and wave-level validity flags.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -207,3 +213,17 @@ paired permutation test over respondents and a respondent-cluster bootstrap.
 Per-cell intervals use Holm correction across the 12 year-by-quartile cells; all
 other comparisons are reported as estimates with intervals rather than as
 hypothesis tests.
+
+\paragraph{Statistical units and replication.} To prevent pseudoreplication,
+this thesis separates three distinct hierarchies of $n$: (i)~the primary
+in-distribution PAS evaluation contains 2,726 voter--candidate rating rows
+nested within \textbf{418 unique respondent--year groups} (192 respondent
+numbers across 2016, 2018, and 2019); (ii)~the three fine-tuning seeds
+(42--44) measure optimization and initialization variability on the same fixed
+split, \emph{not} independent survey samples; and (iii)~for FAS, each LLM
+condition is a single 400-row generation (351--400 after JSON parsing), while
+the prior-only baseline is additionally evaluated across 10 independent draw
+seeds (42--51). Row-level paired bootstraps are supplemented with
+respondent-cluster bootstraps (5,000 resamples for the error profile; 1,000
+for the seed-42 main comparison) and paired permutation tests (20,000
+permutations).

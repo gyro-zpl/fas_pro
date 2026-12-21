@@ -21,6 +21,7 @@
 \usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric}
 \usepackage{longtable}
 \usepackage[hidelinks]{hyperref}
+\DeclareRobustCommand*\stepcirc[1]{\tikz[baseline=(char.base)]{\node[shape=circle,draw=navy,fill=navy,text=white,inner sep=0.7pt,font=\sffamily\fontsize{5.5}{5.5}\selectfont\bfseries] (char) {#1};}}
 
 % Consistent publication color palette for vector TikZ figures
 \definecolor{navy}{HTML}{1B3F66}
@@ -37,6 +38,11 @@
 \definecolor{bordergray}{HTML}{CBD5E1}
 \definecolor{gridline}{HTML}{E5E7EB}
 \definecolor{truegray}{HTML}{374151}
+\definecolor{prussian}{HTML}{1B4D7A}
+\definecolor{softblue}{HTML}{7DA2C2}
+\definecolor{sage}{HTML}{3B7A75}
+\definecolor{brick}{HTML}{9E3A2F}
+\definecolor{ink}{HTML}{18181B}
 
 % Shared TikZ styles (avoid #1 inside \resizebox argument)
 \tikzset{
@@ -88,8 +94,25 @@ April 2027
 \end{titlepage}
 
 % ---------------------------------------------------------------------------
-% Front matter
+% Front matter (optional UMAC submission pages)
 % ---------------------------------------------------------------------------
+\chapter*{Declaration of Originality}
+\thispagestyle{empty}
+\noindent I declare that this thesis represents my own work, except where due
+acknowledgement is made, and that it has not been previously included in a
+thesis, dissertation, or report submitted to this University or to any other
+institution for a degree, diploma, or other qualifications.
+
+\vspace{1.6cm}
+\noindent Signed: \rule{5.5cm}{0.4pt} \hfill Date: \rule{3.5cm}{0.4pt}\\
+\noindent CHENYU YUAN
+
+\chapter*{Acknowledgements}
+\thispagestyle{empty}
+\noindent\textit{[To be completed prior to final submission: acknowledgements
+to supervisor Prof.\ Pengyang Wang, committee members, colleagues, and funding
+or compute support.]}
+
 \chapter*{Abstract}
 \thispagestyle{empty}
 \begin{center}

@@ -104,9 +104,37 @@ alignment. For population-level generation, iterative proportional fitting
 classical tools.
 
 Much of this prior work evaluates on a single wave or a pooled sample, which can
-hide temporal decay. The per-year analysis in Chapter~\ref{ch:temporal} reports
-an apparent decay for both a fine-tuned LLM and a tabular baseline, but it also
-shows that the later waves are not a clean temporal test: 2020 is corrupted,
-2022 is a validation wave with protocol-dependent results, and 2024 loses its
-political covariates in the processed table. We therefore treat temporal
-generalization as unproven rather than as a headline negative result.
+hide temporal decay. Table~\ref{tab:related_work} positions this thesis against
+representative studies across five methodological dimensions. The per-year
+analysis in Chapter~\ref{ch:temporal} reports an apparent decay for both a
+fine-tuned LLM and a tabular baseline, but it also shows that the later waves
+are not a clean temporal test: 2020 is corrupted, 2022 is a validation wave
+with protocol-dependent results, and 2024 loses its political covariates in the
+processed table. We therefore treat temporal generalization as unproven rather
+than as a headline negative result.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Positioning of this thesis relative to representative LLM survey
+simulation studies. Symbols: \checkmark\ = explicitly included; $\circ$ =
+partial or single-wave; -- = not included.}
+\label{tab:related_work}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Study & Fine-tuning / alignment & Ind.\ \& pop.\ eval. & Tabular \& prior baselines & Temporal split & Linkage / cov.\ audit \\
+\midrule
+\citet{argyle2023}    & -- & \checkmark & -- & -- & -- \\
+\citet{santurkar2023} & -- & $\circ$ (pop.) & -- & -- & -- \\
+\citet{tjuatja2023}   & -- & $\circ$ (bias) & -- & -- & -- \\
+\citet{bisbee2024}    & -- & \checkmark & -- & -- & -- \\
+\citet{sun2024}       & -- & $\circ$ & -- & -- & -- \\
+\citet{park2024}      & -- & $\circ$ (interview) & -- & $\circ$ (test--retest) & -- \\
+\citet{zhou2024}      & \checkmark & $\circ$ & $\circ$ & -- & -- \\
+\citet{cao2025}       & \checkmark & $\circ$ & $\circ$ & -- & -- \\
+\midrule
+\textbf{This thesis}  & \checkmark (LoRA + SFT) & \checkmark (PAS + FAS) & \checkmark (HistGB + $Q^{\ast}$) & \checkmark (2016--2024) & \checkmark (both audits) \\
+\bottomrule
+\end{tabular}}
+\end{table}

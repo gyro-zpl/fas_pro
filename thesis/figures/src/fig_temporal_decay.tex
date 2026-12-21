@@ -1,0 +1,148 @@
+\begin{tikzpicture}[font=\sffamily\fontsize{7.2}{8.8}\selectfont]
+
+% Unified Nature-style temporal decay plot replacing old matplotlib fig2_temporal_decay.pdf
+% Exact values from experiments/results/paper_tables/pas_by_year.md (T protocol on test_r rows)
+% x positions evenly mapped: 2016->0.4, 2018->1.45, 2019->2.5, 2020->3.55, 2022->4.6, 2024->5.65
+\def\pw{6.05}
+\def\ph{4.05}
+
+% ==================== PANEL (a): PEARSON CORRELATION (-0.20 .. 0.85) ====================
+\begin{scope}[xshift=0cm]
+  \def\ymin{-0.20}
+  \def\yrng{1.05}
+  % Shaded validity-defect columns (brick tint)
+  \fill[brick!7] (1.20,0) rectangle (1.70,\ph);
+  \fill[brick!7] (3.30,0) rectangle (3.80,\ph);
+  \fill[brick!9] (5.40,0) rectangle (5.90,\ph);
+
+  \foreach \yv in {-0.2,0.0,0.2,0.4,0.6,0.8} {
+    \pgfmathsetmacro{\yy}{(\yv - \ymin) / \yrng * \ph}
+    \draw[gridline, line width=0.45pt] (0,\yy) -- (\pw,\yy);
+    \node[anchor=east, text=ink, font=\sffamily\fontsize{6.5}{7.5}\selectfont] at (-0.10,\yy) {\yv};
+  }
+  % Zero reference line
+  \pgfmathsetmacro{\yzero}{(0.0 - \ymin) / \yrng * \ph}
+  \draw[slate!65, dashed, line width=0.55pt] (0,\yzero) -- (\pw,\yzero);
+
+  \draw[ink, line width=0.65pt] (0,0) -- (\pw,0);
+  \draw[ink, line width=0.65pt] (0,0) -- (0,\ph);
+
+  % LLM ±1 SD shaded band: 2016(0.588±.005), 2018(0.670±.009), 2019(0.722±.007), 2020(0.478±.003), 2022(0.408±.160), 2024(-0.056±.061)
+  \fill[prussian!18]
+    (0.40, {(0.593+0.20)/1.05*\ph}) -- (1.45, {(0.679+0.20)/1.05*\ph}) --
+    (2.50, {(0.729+0.20)/1.05*\ph}) -- (3.55, {(0.481+0.20)/1.05*\ph}) --
+    (4.60, {(0.568+0.20)/1.05*\ph}) -- (5.65, {(0.005+0.20)/1.05*\ph}) --
+    (5.65, {(-0.117+0.20)/1.05*\ph}) -- (4.60, {(0.248+0.20)/1.05*\ph}) --
+    (3.55, {(0.475+0.20)/1.05*\ph}) -- (2.50, {(0.715+0.20)/1.05*\ph}) --
+    (1.45, {(0.661+0.20)/1.05*\ph}) -- (0.40, {(0.583+0.20)/1.05*\ph}) -- cycle;
+
+  % HistGB line (sage)
+  \draw[sage, line width=1.15pt]
+    (0.40, {(0.611+0.20)/1.05*\ph}) -- (1.45, {(0.729+0.20)/1.05*\ph}) --
+    (2.50, {(0.746+0.20)/1.05*\ph}) -- (3.55, {(0.560+0.20)/1.05*\ph}) --
+    (4.60, {(0.657+0.20)/1.05*\ph}) -- (5.65, {(-0.008+0.20)/1.05*\ph});
+  \foreach \xx/\yv in {0.40/0.611, 1.45/0.729, 2.50/0.746, 3.55/0.560, 4.60/0.657, 5.65/-0.008} {
+    \fill[sage] (\xx-0.06,{(\yv+0.20)/1.05*\ph-0.06}) rectangle (\xx+0.06,{(\yv+0.20)/1.05*\ph+0.06});
+  }
+
+  % LLM mean line (prussian)
+  \draw[prussian, line width=1.2pt]
+    (0.40, {(0.588+0.20)/1.05*\ph}) -- (1.45, {(0.670+0.20)/1.05*\ph}) --
+    (2.50, {(0.722+0.20)/1.05*\ph}) -- (3.55, {(0.478+0.20)/1.05*\ph}) --
+    (4.60, {(0.408+0.20)/1.05*\ph}) -- (5.65, {(-0.056+0.20)/1.05*\ph});
+  \foreach \xx/\yv in {0.40/0.588, 1.45/0.670, 2.50/0.722, 3.55/0.478, 4.60/0.408, 5.65/-0.056} {
+    \fill[prussian] (\xx,{(\yv+0.20)/1.05*\ph}) circle (0.065);
+  }
+
+  % X-axis labels with validity marks
+  \node[anchor=north, text=ink, font=\sffamily\fontsize{6.4}{7.4}\selectfont] at (0.40,-0.08) {2016};
+  \node[anchor=north, text=brick, font=\sffamily\bfseries\fontsize{6.4}{7.4}\selectfont] at (1.45,-0.08) {2018*};
+  \node[anchor=north, text=ink, font=\sffamily\fontsize{6.4}{7.4}\selectfont] at (2.50,-0.08) {2019};
+  \node[anchor=north, text=brick, font=\sffamily\bfseries\fontsize{6.4}{7.4}\selectfont] at (3.55,-0.08) {2020$\dagger$};
+  \node[anchor=north, text=ink, font=\sffamily\fontsize{6.4}{7.4}\selectfont] at (4.60,-0.08) {2022};
+  \node[anchor=north, text=brick, font=\sffamily\bfseries\fontsize{6.4}{7.4}\selectfont] at (5.65,-0.08) {2024$\ddagger$};
+
+  \node[anchor=north, text=brick, font=\sffamily\fontsize{5.4}{6.2}\selectfont] at (1.45,\ph-0.06) {$-4$};
+  \node[anchor=north, text=brick, font=\sffamily\fontsize{5.4}{6.2}\selectfont] at (3.55,\ph-0.06) {rev.};
+  \node[anchor=north, text=brick, font=\sffamily\fontsize{5.4}{6.2}\selectfont] at (5.65,\ph-0.06) {blank};
+
+  \node[anchor=south west, font=\sffamily\bfseries\fontsize{8.0}{9.5}\selectfont, text=ink] at (0,\ph+0.12) {a};
+  \node[anchor=south, font=\sffamily\bfseries\fontsize{7.8}{9.2}\selectfont, text=ink] at (3.02,\ph+0.12) {Pearson correlation ($r$)};
+  \node[rotate=90, anchor=south, text=ink, font=\sffamily\fontsize{6.9}{8.0}\selectfont] at (-0.62,2.02) {Correlation with true score};
+\end{scope}
+
+% ==================== PANEL (b): MAE (15 .. 42) ====================
+\begin{scope}[xshift=7.25cm]
+  \def\ymin{15}
+  \def\yrng{27}
+  \fill[brick!7] (1.20,0) rectangle (1.70,\ph);
+  \fill[brick!7] (3.30,0) rectangle (3.80,\ph);
+  \fill[brick!9] (5.40,0) rectangle (5.90,\ph);
+
+  \foreach \yv in {15,20,25,30,35,40} {
+    \pgfmathsetmacro{\yy}{(\yv - \ymin) / \yrng * \ph}
+    \draw[gridline, line width=0.45pt] (0,\yy) -- (\pw,\yy);
+    \node[anchor=east, text=ink, font=\sffamily\fontsize{6.5}{7.5}\selectfont] at (-0.10,\yy) {\yv};
+  }
+  % Constant-50 baseline reference at 2024 (35.05)
+  \pgfmathsetmacro{\yconst}{(35.05 - 15) / 27 * \ph}
+  \draw[slate!70, dashed, line width=0.55pt] (4.35,\yconst) -- (\pw,\yconst);
+  \node[anchor=south east, text=ink, fill=white, inner sep=1pt, font=\sffamily\fontsize{5.4}{6.3}\selectfont] at (4.92,\yconst+0.04) {const-50 (35.05)};
+
+  \draw[ink, line width=0.65pt] (0,0) -- (\pw,0);
+  \draw[ink, line width=0.65pt] (0,0) -- (0,\ph);
+
+  % LLM ±1 SD band: 2016(22.45±.21), 2018(22.25±.43), 2019(19.20±.23), 2020(25.39±.21), 2022(27.76±3.83), 2024(37.30±1.41)
+  \fill[prussian!18]
+    (0.40, {(22.66-15)/27*\ph}) -- (1.45, {(22.68-15)/27*\ph}) --
+    (2.50, {(19.43-15)/27*\ph}) -- (3.55, {(25.60-15)/27*\ph}) --
+    (4.60, {(31.59-15)/27*\ph}) -- (5.65, {(38.71-15)/27*\ph}) --
+    (5.65, {(35.89-15)/27*\ph}) -- (4.60, {(23.93-15)/27*\ph}) --
+    (3.55, {(25.18-15)/27*\ph}) -- (2.50, {(18.97-15)/27*\ph}) --
+    (1.45, {(21.82-15)/27*\ph}) -- (0.40, {(22.24-15)/27*\ph}) -- cycle;
+
+  % HistGB line (sage)
+  \draw[sage, line width=1.15pt]
+    (0.40, {(22.32-15)/27*\ph}) -- (1.45, {(22.02-15)/27*\ph}) --
+    (2.50, {(18.85-15)/27*\ph}) -- (3.55, {(23.41-15)/27*\ph}) --
+    (4.60, {(27.98-15)/27*\ph}) -- (5.65, {(35.52-15)/27*\ph});
+  \foreach \xx/\yv in {0.40/22.32, 1.45/22.02, 2.50/18.85, 3.55/23.41, 4.60/27.98, 5.65/35.52} {
+    \fill[sage] (\xx-0.06,{(\yv-15)/27*\ph-0.06}) rectangle (\xx+0.06,{(\yv-15)/27*\ph+0.06});
+  }
+
+  % LLM mean line (prussian)
+  \draw[prussian, line width=1.2pt]
+    (0.40, {(22.45-15)/27*\ph}) -- (1.45, {(22.25-15)/27*\ph}) --
+    (2.50, {(19.20-15)/27*\ph}) -- (3.55, {(25.39-15)/27*\ph}) --
+    (4.60, {(27.76-15)/27*\ph}) -- (5.65, {(37.30-15)/27*\ph});
+  \foreach \xx/\yv in {0.40/22.45, 1.45/22.25, 2.50/19.20, 3.55/25.39, 4.60/27.76, 5.65/37.30} {
+    \fill[prussian] (\xx,{(\yv-15)/27*\ph}) circle (0.065);
+  }
+
+  \node[anchor=north, text=ink, font=\sffamily\fontsize{6.4}{7.4}\selectfont] at (0.40,-0.08) {2016};
+  \node[anchor=north, text=brick, font=\sffamily\bfseries\fontsize{6.4}{7.4}\selectfont] at (1.45,-0.08) {2018*};
+  \node[anchor=north, text=ink, font=\sffamily\fontsize{6.4}{7.4}\selectfont] at (2.50,-0.08) {2019};
+  \node[anchor=north, text=brick, font=\sffamily\bfseries\fontsize{6.4}{7.4}\selectfont] at (3.55,-0.08) {2020$\dagger$};
+  \node[anchor=north, text=ink, font=\sffamily\fontsize{6.4}{7.4}\selectfont] at (4.60,-0.08) {2022};
+  \node[anchor=north, text=brick, font=\sffamily\bfseries\fontsize{6.4}{7.4}\selectfont] at (5.65,-0.08) {2024$\ddagger$};
+
+  \node[anchor=north, text=brick, font=\sffamily\fontsize{5.4}{6.2}\selectfont] at (1.45,\ph-0.06) {$-4$};
+  \node[anchor=north, text=brick, font=\sffamily\fontsize{5.4}{6.2}\selectfont] at (3.55,\ph-0.06) {rev.};
+  \node[anchor=north, text=brick, font=\sffamily\fontsize{5.4}{6.2}\selectfont] at (5.65,\ph-0.06) {blank};
+
+  \node[anchor=south west, font=\sffamily\bfseries\fontsize{8.0}{9.5}\selectfont, text=ink] at (0,\ph+0.12) {b};
+  \node[anchor=south, font=\sffamily\bfseries\fontsize{7.8}{9.2}\selectfont, text=ink] at (3.02,\ph+0.12) {Mean absolute error (MAE)};
+  \node[rotate=90, anchor=south, text=ink, font=\sffamily\fontsize{6.9}{8.0}\selectfont] at (-0.62,2.02) {MAE (0--100 scale)};
+\end{scope}
+
+% Shared legend above
+\draw[prussian, line width=1.2pt] (1.65,4.78) -- (2.15,4.78);
+\fill[prussian] (1.90,4.78) circle (0.06);
+\node[anchor=west, text=ink, font=\sffamily\fontsize{6.7}{7.8}\selectfont] at (2.23,4.78) {Qwen3-8B (3-seed mean $\pm$ 1 SD)};
+\draw[sage, line width=1.15pt] (6.45,4.78) -- (6.95,4.78);
+\fill[sage] (6.64,4.72) rectangle (6.76,4.84);
+\node[anchor=west, text=ink, font=\sffamily\fontsize{6.7}{7.8}\selectfont] at (7.03,4.78) {HistGB (400-tree budget)};
+\fill[brick!15] (10.15,4.69) rectangle (10.50,4.87);
+\node[anchor=west, text=ink, font=\sffamily\fontsize{6.7}{7.8}\selectfont] at (10.57,4.78) {Defective wave};
+
+\end{tikzpicture}

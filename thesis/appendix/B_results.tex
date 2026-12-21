@@ -220,3 +220,19 @@ at tree 80, best validation MSE 653.79 at tree 75). Right: Protocol~T
 validation MSE 667.41 at tree 48).}
 \label{fig:histgb_curves}
 \end{figure}
+
+\section{Supplementary Prediction Density}
+
+Figure~\ref{fig:pas_scatter} provides a complementary density view of the
+in-distribution predictions, visually confirming the concentration near 0, 50,
+and 99/100 quantified in the 10-bin histogram (Chapter~\ref{ch:results},
+Figure~\ref{fig:pred_hist}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig4_pas_scatter.pdf}
+\caption{Supplementary in-distribution prediction density (true versus
+predicted thermometer scores), illustrating the band at 50 and tail clustering
+produced by discrete integer decoding.}
+\label{fig:pas_scatter}
+\end{figure}
