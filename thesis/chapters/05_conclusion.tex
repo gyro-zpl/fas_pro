@@ -64,15 +64,18 @@ tested.
 
 \textbf{Pretraining contamination and knowledge cutoffs.} The models used in
 this thesis have different pretraining cutoffs relative to the survey release
-dates, so potential look-ahead must be assessed per model. For PAS, Qwen3-8B
+dates, so potential look-ahead must be assessed per model, in line with recent
+work on LLM data contamination and temporal leakage in retrospective backtesting
+\citep{bender2021stochastic,cheng2025contamination,fu2025contamination,zhang2026temporal}.
+For PAS, Qwen3-8B \citep{yang2025qwen3}
 (released April 2025; cutoff around March--April 2025) may have seen ANES
 2016--2022, the ANES 2024 Pilot Study (released March 19, 2024), and 2024
-election coverage and polling during pretraining \citep{bender2021stochastic}.
-The second PAS checkpoint, DeepSeek-R1-Distill-Llama-8B, inherits the
-December 2023 cutoff of Llama-3.1-8B---covering ANES 2016--2022 and 2023
+election coverage and polling during pretraining \citep{cen2025election}.
+The second PAS checkpoint, DeepSeek-R1-Distill-Llama-8B \citep{deepseek2025r1}, inherits the
+December 2023 cutoff of Llama-3.1-8B \citep{grattafiori2024llama3}---covering ANES 2016--2022 and 2023
 political events, but predating the ANES 2024 Pilot release---although the
 later reasoning traces used for distillation could still carry indirect
-information. For FAS, \texttt{llama3:8b} (Llama~3~8B; March 2023 cutoff)
+information. For FAS, \texttt{llama3:8b} (Llama~3~8B \citep{grattafiori2024llama3}; March 2023 cutoff)
 predates the initial public release of GSS 2024 (May 2025), so direct leakage
 of the 2024 GSS target is unlikely, though historical GSS waves (2004--2022)
 may have been seen.
@@ -83,15 +86,17 @@ identical accuracy (MAE 21.35 / correlation 0.666 versus 21.37 / 0.665), the
 untrained HistGB baseline still outperforms both, and on the covariate-depleted
 2024 test set both models collapse to near-zero correlation ($-0.037$ versus
 $-0.040$). Direct memorization of individual survey rows therefore cannot
-explain the headline comparison. However, semantic look-ahead remains a
-confound: because PAS prompts name real political figures (e.g., Trump, Biden,
-Obama, Harris, Fauci) alongside explicit survey years, post-hoc impressions from
-2023--2025 may leak into both the zero-shot base-model prior and earlier-wave
-evaluations (e.g., temporal misalignment when scoring pre-2020 targets), and
-could partly contribute to the base model's relatively strong 2022 correlation
-(0.678 on $n=194$). The experiments cannot rule out such semantic priors;
-claims should be read as the behaviour of these pretrained models rather than
-learning from scratch.
+explain the headline comparison. However, as \citet{fu2025contamination} and
+\citet{zhang2026temporal} caution, modern LLMs rarely leave simple
+instance-memorization signatures detectable by black-box membership tests, while
+semantic look-ahead can still bias retrospective evaluations: because PAS prompts
+name real political figures (e.g., Trump, Biden, Obama, Harris, Fauci) alongside
+explicit survey years, post-hoc impressions from 2023--2025 may leak into both
+the zero-shot base-model prior and earlier-wave evaluations (e.g., temporal
+misalignment when scoring pre-2020 targets), and could partly contribute to the
+base model's relatively strong 2022 correlation (0.678 on $n=194$). The experiments
+cannot rule out such semantic priors; claims should be read as the behaviour of
+these pretrained models rather than learning from scratch.
 
 \textbf{FAS uncertainty.} FAS metrics are computed on a single 400-row generation
 per condition. The reported 95\% CIs resample these generated rows; they quantify
@@ -104,14 +109,17 @@ is not available because each was generated once. Differences between adjacent
 LLM conditions (e.g., 91\% vs 93\%) should be read as descriptive, and the
 prior-only baseline is more accurate than every LLM condition.
 
-\textbf{Ethics.} Synthetic respondents are not a substitute for real participants.
-A model trained on historical data can reproduce and amplify its biases. The
-temporal analysis is a warning about evaluation as much as about models: an
-apparent loss of individual signal in a later wave can be produced by covariate
-loss in the processed input, so a temporal claim requires a covariate audit
-before it is interpreted. Deployments should report the training era, validation
-protocol, model family, covariate coverage, and generated-sample coverage, and
-synthetic results should be clearly labelled.
+\textbf{Ethics.} Synthetic respondents are not a substitute for real participants
+\citep{pataranutaporn2025pnas,xu2026nhb}. A model trained on historical data can
+reproduce and amplify its biases, and recent evidence shows that autonomous LLM
+respondents can already bypass 99.8\% of standard online survey quality screens,
+creating an acute integrity risk for unsupervised human panels
+\citep{westwood2025pnas}. The temporal analysis is a warning about evaluation as
+much as about models: an apparent loss of individual signal in a later wave can
+be produced by covariate loss in the processed input, so a temporal claim
+requires a covariate audit before it is interpreted. Deployments should report
+the training era, validation protocol, model family, covariate coverage, and
+generated-sample coverage, and synthetic results should be clearly labelled.
 
 \section{Data, Code Availability, and Software Environment}
 
@@ -173,9 +181,13 @@ The lasting result is therefore a boundary map and a validity checklist rather
 than a claim of LLM superiority. Structured alignment is necessary but not
 sufficient: it changes which cases the model handles well, not the average
 ranking of model classes. A credible survey simulator must be evaluated against
-no-information, prompt-only, tabular, and prior baselines; must report where the
-error sits; and must audit person linkage and covariate availability before
-interpreting a temporal difference. Future work should replicate the benchmark
-on more model families, isolate conditional generation and natural-language
-control, retrain on a fully repaired feature table, obtain a cross-wave person
-key, and validate rating-induced choice against observed vote choice.
+no-information, prompt-only, tabular, and prior baselines across multiple
+validity axes \citep{choi2026threeaxis,decclesiis2026validating}; must report
+where the error sits; and must audit person linkage and covariate availability
+before interpreting a temporal difference. Future work should replicate the
+benchmark on more model families, test non-parametric or embedding-based numeric
+readouts \citep{maier2025ssr,heath2026ssr} alongside shift-aware distributional
+objectives \citep{huang2026dsa,pham2026evida}, isolate conditional generation
+and natural-language control, retrain on a fully repaired feature table, obtain
+a cross-wave person key, and validate rating-induced choice against observed
+vote choice.

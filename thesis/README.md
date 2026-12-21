@@ -29,7 +29,7 @@ cd thesis
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-The compiled PDF is **not committed**; the current build on branch `1220` is **55 pages total** (vector Nature-style figures, 0 errors, 0 undefined references).
+The compiled PDF is **not committed**; the current build on branch `1220` is **62 pages total** (vector Nature-style figures, 60 verified references, 0 errors, 0 undefined references).
 
 ## Structure
 

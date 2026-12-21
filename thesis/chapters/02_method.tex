@@ -97,15 +97,20 @@ the full temporal pool.
 
 \section{Fine-Tuning and Readouts}
 
-The model is Qwen3-8B \citep{yang2025qwen3} with thinking disabled. LoRA
-\citep{hu2022lora} is applied to all attention and MLP projections with rank
+The model is Qwen3-8B \citep{yang2025qwen3} with thinking disabled, supplemented
+by DeepSeek-R1-Distill-Llama-8B \citep{deepseek2025r1} as a second checkpoint.
+Following recent evidence that parameter-efficient fine-tuning on structured
+survey data outperforms zero-shot prompting \citep{suh2025subpop,kolluri2025socsci210,choi2026threeaxis},
+LoRA \citep{hu2022lora} is applied to all attention and MLP projections with rank
 $r=8$, scaling $\alpha=32$, and dropout $0.1$. Training uses three epochs,
 learning rate $10^{-4}$, effective batch 16, and maximum length 512; the loss is
 on answer tokens only. This yields 21.8M trainable parameters (0.27\%), with
 three seeds (42--44).
 
 \emph{Generation} decodes greedily and parses the first integer in $[0,100]$; it
-preserves individual variation and is the primary choice readout. \emph{Anchor
+preserves individual variation and is the primary choice readout, while also
+exposing the numeric mode-collapse risks recently documented for direct scalar
+elicitation \citep{maier2025ssr,heath2026ssr}. \emph{Anchor
 likelihood} scores eleven anchors $a\in\{0,10,\dots,100\}$ by sequence
 log-probability, normalizes with a softmax, and reports expectation and argmax.
 Choice selects the highest-scoring candidate within each respondent--year group
@@ -115,20 +120,26 @@ and compares it with the ground-truth rating-induced choice and with chance.
 
 For full attribute simulation (FAS), the three marginals and one pairwise table
 (B--C) are extrapolated with a four-model ensemble: quadratic regression, LOESS
-with a tri-cube kernel, an exponential trend, and linear regression, weighted by
-1.0, 1.0, 0.6, and 0.8 and normalized by 3.4. The predicted marginals and the
-B--C table are combined with iterative proportional fitting: starting from the
-independence approximation, multiplicative updates match the marginals and the
-B--C table, run for 300 iterations, and are normalized with Laplace smoothing
+\citep{cleveland1979} with a tri-cube kernel, an exponential trend, and linear
+regression, weighted by 1.0, 1.0, 0.6, and 0.8 and normalized by 3.4. The
+predicted marginals and the B--C table are combined with iterative proportional
+fitting \citep{deming1940,fienberg1970}: starting from the independence
+approximation, multiplicative updates match the marginals and the B--C table,
+run for 300 iterations, and are normalized with Laplace smoothing
 ($\alpha=10^{-6}$). The other two pairwise joints (A--B, A--C) are read out from
-the resulting joint. The quota condition uses a variant that matches all three
-pairwise tables for 800 iterations; it is not used for the SFT data. The
-resulting joint distribution is used to generate five task types: batch
-generation (50\%), prior-constrained sampling (25\%), scenario variation (15\%),
-subgroup analysis (7\%), and iterative correction (3\%).
+the resulting joint. Unlike end-to-end distributional alignment methods that
+optimize shift or retrieval objectives directly inside the language model
+\citep{huang2026dsa,pham2026evida}, this pipeline constructs an explicit
+statistical teacher distribution $Q^{\ast}$ first, allowing us to benchmark the
+fine-tuned LLM directly against i.i.d.\ draws from $Q^{\ast}$ itself. The quota
+condition uses a variant that matches all three pairwise tables for 800
+iterations; it is not used for the SFT data. The resulting joint distribution is
+used to generate five task types: batch generation (50\%), prior-constrained
+sampling (25\%), scenario variation (15\%), subgroup analysis (7\%), and
+iterative correction (3\%).
 
 \paragraph{Generation setup.} All FAS samples were generated with the project's
-8B Llama-family models, served locally through an orchestration layer that routed
+8B Llama-family models \citep{grattafiori2024llama3}, served locally through an orchestration layer that routed
 each condition to the corresponding Ollama model. The local scripts use the
 Ollama tags \texttt{llama3:8b} for the base model and
 \texttt{llama-gss-v3:8B} for the GSS fine-tuned model; the orchestration app
@@ -193,7 +204,10 @@ Audits \& probes & ANES raw \& 2019 holdout & Linkage, covariate, repair, dropou
 \section{Metrics}
 
 PAS reports MAE, RMSE, Pearson correlation, relaxed accuracy (same 20-point bin
-or error $\le10$), rating-induced choice accuracy, and ECE; the main tables in
+or error $\le10$), rating-induced choice accuracy, and ECE, aligning with recent
+multi-dimensional evaluation frameworks that separate individual predictive
+accuracy from distributional calibration and structural fidelity
+\citep{choi2026threeaxis,decclesiis2026validating}; the main tables in
 Chapter~\ref{ch:results} report both the core ladder (MAE, correlation, choice)
 and the full extended metrics table (RMSE, relaxed accuracy, ECE, prediction
 spread, and discrete concentration), while Appendix~\ref{app:results} adds the

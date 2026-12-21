@@ -38,10 +38,14 @@ gap instead of 79.5\%, and the ordering is unchanged. Both denominators compare
 two models trained and read on the same processed table, so the ladder measures
 relative distance on these inputs, not distance to an absolute ceiling; the
 74--80\% bracket is the honest range.
-A second checkpoint, DeepSeek-R1-Distill-Llama-8B, trained under the same recipe
+A second checkpoint, DeepSeek-R1-Distill-Llama-8B \citep{deepseek2025r1}, trained under the same recipe
 reaches 21.37, 0.665, and 0.572 (Appendix~\ref{app:second},
 Table~\ref{tab:second}); the signal is not
-specific to Qwen3-8B.
+specific to Qwen3-8B. Echoing large-scale evidence that supervised fine-tuning
+substantially narrows the zero-shot gap \citep{suh2025subpop,kolluri2025socsci210}
+yet still trails classical statistical regressions on individual survey
+prediction \citep{pataranutaporn2025pnas}, structured alignment here closes
+three-quarters of the distance to HistGB without closing the final fifth.
 
 The paired bootstrap tells the same story. The LLM--GBM MAE difference is
 $+0.69$ $[-0.09,+1.42]$ for seed 42, $+0.53$ $[-0.24,+1.29]$ for seed 43, and
@@ -166,7 +170,14 @@ loss on integer answer strings therefore converts continuous 0--100 regression
 into an approximate three-class classification problem ($\{\text{cold},\,
 \text{neutral},\,\text{warm}\}$): it is rewarded when polarized voters sit at
 0/1 or 99/100, penalized on moderate voters (blowing up RMSE and ECE), and
-causes widespread ties during rating-induced choice scoring.
+causes widespread ties during rating-induced choice scoring. This mechanism
+directly connects our fine-tuned boundary to three 2025--2026 findings on LLM
+survey distortions: typicality-driven mode collapse under post-training
+\citep{zhang2025verbalized,li2026benevolence}, persona over-determination that
+tracks polarized subgroup stereotypes while collapsing interior individual
+variation \citep{suchecki2026persona,choi2026threeaxis}, and the fragility of
+direct numeric elicitation that motivates embedding-based readouts such as
+Semantic Similarity Rating \citep{maier2025ssr,heath2026ssr}.
 
 \begin{figure}[htbp]
 \centering
@@ -249,7 +260,10 @@ Direct sampling from $Q^{\ast}$ reaches a marginal JS of 0.0004 [0.0002, 0.0023]
 a joint JS of 0.0076 [0.0070, 0.0141] on EDC; on EHC it reaches 0.0011 [0.0006,
 0.0036] and 0.0225 [0.0192, 0.0308]. These are lower than every LLM condition on
 both metrics. The prior is therefore the strongest distributional baseline in
-this task. The result is stable across sampling seeds: over 10 draws of 400
+this task---a result that closely parallels \citet{kumagae2026silicon}, who found
+across U.S.\ social surveys that simple marginal sampling and fitted Gaussian
+copulas consistently outperform LLM silicon samples on joint respondent coverage.
+The result is stable across sampling seeds: over 10 draws of 400
 rows (seeds 42--51), EDC marginal/joint JS ranges 0.0003--0.0009 / 0.0034--0.0076
 and EHC 0.0009--0.0033 / 0.0150--0.0239; every draw remains below the
 corresponding v3 value.
